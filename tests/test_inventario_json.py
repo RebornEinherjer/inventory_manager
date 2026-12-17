@@ -1,5 +1,6 @@
+import os
 import json
-
+from pathlib import Path
 import pytest
 from inventario_json import cargar_productos, cargar_productos_obj, guardar_productos
 from producto import Producto
@@ -43,6 +44,34 @@ def test_guardar_productos_nombres_duplicados(ruta):
         guardar_productos(lista, ruta)
     assert not ruta.exists()
 
+
+def test_guardar_conserva_original_si_falla_escritura(monkeypatch, crear_archivo_temporal):
+    ruta, _ = crear_archivo_temporal
+    original = cargar_productos(ruta)
+    ruta_original = Path(ruta)
+    ruta_temporal = ruta_original.with_name(ruta_original.name + ".tmp")
+    lista_alternativa = [Producto("Botella", 5, 20, "miscelanea")]
+    def dump_que_falla(*args, **kwargs):
+        raise OSError("Fallo simulado al escribir")
+    monkeypatch.setattr(json, "dump", dump_que_falla )
+    with pytest.raises(OSError):
+        guardar_productos(lista_alternativa, ruta_original)
+    assert cargar_productos(ruta_original) == original
+    assert not ruta_temporal.exists()
+
+def test_guardar_conserva_original_si_falla_reemplazo(monkeypatch, crear_archivo_temporal):
+    ruta, _ = crear_archivo_temporal
+    original = cargar_productos(ruta)
+    ruta_original = Path(ruta)
+    ruta_temporal = ruta_original.with_name(ruta_original.name + ".tmp")
+    lista_alternativa = [Producto("Botella", 5, 20, "miscelanea")]
+    def replace_que_falla(*args, **kwargs):
+        raise PermissionError("Fallo simulado al reemplazar")
+    monkeypatch.setattr(os, "replace", replace_que_falla)
+    with pytest.raises(PermissionError):
+        guardar_productos(lista_alternativa, ruta_original)
+    assert cargar_productos(ruta_original) == original
+    assert not ruta_temporal.exists()
 
 
 def test_cargar_productos(crear_archivo_temporal):
