@@ -52,3 +52,9 @@ def validar_productos(datos):
             raise ValueError("La categoria no puede ser una cadena vacia")
 
     return True
+
+def normalizar_texto(texto):
+    if not isinstance(texto, str):
+        raise TypeError("El texto a normalizar debe ser en formato de cadena de texto")
+    return " ".join(texto.lower().split())
+

@@ -2,7 +2,7 @@ import copy
 
 import pytest
 from validaciones import validar_productos as validar
-
+from validaciones import normalizar_texto as normalizar
 productos_validos = [
     {
         "nombre": "Raton",
@@ -127,11 +127,22 @@ def test_precio_invalido_casos_limite(copia, precio):
     ("", TypeError),
     (True, TypeError),
     (5.5, TypeError),
-    (-1, ValueError)
-])
+    (-1, ValueError)])
 def test_stock_invalido(copia, valor, excepcion):
     copia[2]["stock"] = valor
 
     with pytest.raises(excepcion):
         validar(copia)
 
+#7. Normalización de texto
+
+@pytest.mark.parametrize("texto, esperado", [("RATON", "raton"), ("  TeClaDO", "teclado"), ("casa", "casa"), (" Perro ", "perro" ),
+("Raton   Logitech", "raton logitech")])                                         
+def test_normalizar_texto(texto, esperado):
+    normalizado = normalizar(texto)
+    assert normalizado == esperado
+
+@pytest.mark.parametrize("valor", [123, True, None, b"RATON"])
+def test_normalizar_no_es_string(valor):
+    with pytest.raises(TypeError):
+        normalizar(valor)

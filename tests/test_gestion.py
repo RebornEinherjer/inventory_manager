@@ -320,6 +320,14 @@ def test_filtrar_devuelve_todas_las_coincidencias(lista_productos):
 
     assert contenido == lista_validada
 
+def test_filtra_item_con_2_espacios():
+    lista = [
+            Producto("Raton  Logitech", 180, 5, "Tecnologia"),
+            Producto("Teclado Corsair", 250, 10, "Teclado  gamer")]
+    lista_filtrada = filtrar_por_categoria(lista,"Teclado gamer")
+    assert len(lista_filtrada) == 1
+    assert lista_filtrada[0] is lista[1]
+
 # PRUEBAS DE BUSCAR_PRODUCTO()
 
 def test_buscar_producto_modifica_original(lista_productos, producto_aleatorio_lista):
@@ -374,3 +382,10 @@ def test_buscar_falla_si_hay_item_invalido():
 
     with pytest.raises(TypeError):
         buscar_producto(lista, "Raton Logitech")
+
+def test_buscar_nombre_con_2_espacios():
+    lista = [
+        Producto("Raton  Logitech", 180, 5, "Tecnologia"),
+        Producto("Teclado Corsair", 250, 10, "Tecnologia")]
+    assert buscar_producto(lista, "Raton Logitech") is lista[0]
+    

@@ -1,5 +1,5 @@
 from producto import Producto
-from validaciones import validar_productos
+from validaciones import validar_productos, normalizar_texto
 
 
 def buscar_producto(productos, nombre):
@@ -8,13 +8,11 @@ def buscar_producto(productos, nombre):
     for indice, producto in enumerate(productos):
         if not isinstance(producto, Producto):
             raise TypeError(f"El producto en el indice: {indice}  No es una instancia valida")
-    if not isinstance(nombre, str):
-        raise TypeError("El parametro 'nombre' debe recibir una cadena de texto")
-    nombre = nombre.strip().lower()
+    nombre = normalizar_texto(nombre)
     if nombre== "":
         raise ValueError("El nombre del producto no puede ser una cadena vacia")
     for producto in productos:
-        if producto.nombre.lower().strip() == nombre:
+        if normalizar_texto(producto.nombre) == nombre:
             return producto
 
 
@@ -35,13 +33,13 @@ def filtrar_por_categoria(productos, categoria):
         raise TypeError("El parametro productos debe ser una lista de objetos de instancia Producto")
     if not isinstance(categoria, str):
         raise TypeError("El parametro categoria debe ser una cadena de texto")
-    categoria = categoria.strip().lower()
+    categoria = normalizar_texto(categoria)
     if categoria == "":
         raise ValueError("El parametro categoria no puede ser una cadena vacia")
     for indice, item in enumerate(productos):
         if not isinstance(item, Producto):
             raise TypeError(f"Cada objeto de la lista debe ser una instancia de la clase Producto. El indice {indice} no es")
-        if item.categoria.strip().lower() == categoria:
+        if normalizar_texto(item.categoria) == categoria:
             lista_nueva.append(item)    
     return lista_nueva
 
