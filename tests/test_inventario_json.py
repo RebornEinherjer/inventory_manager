@@ -37,6 +37,13 @@ def test_guardar_productos_crea_archivo(ruta, lista_productos):
 
     assert contenido == [item.to_dict() for item in lista_productos]
 
+def test_guardar_productos_nombres_duplicados(ruta):
+    lista = [Producto("raton", 180, 5, "tecnologia"), Producto("  RatoN  ", 100, 10, "tecnologia")]
+    with pytest.raises(ValueError, match="duplicado"):
+        guardar_productos(lista, ruta)
+    assert not ruta.exists()
+
+
 
 def test_cargar_productos(crear_archivo_temporal):
     ruta, esperado = crear_archivo_temporal
@@ -75,3 +82,21 @@ def test_cargar_productos_gestiona_json_invalido(ruta):
 
     with pytest.raises(json.JSONDecodeError):
         cargar_productos(ruta)
+
+@pytest.mark.parametrize("valor", ["  raton  ", "Raton", "  RATON  "])
+def test_cargar_rechaza_nombres_duplicados(ruta, valor):    
+    lista_productos = [
+        {"nombre": "Raton", "precio": 180, "stock": 5, "categoria": "tecnologia"},
+        {"nombre": "raton", "precio": 100, "stock": 10, "categoria": "tecnologia"}
+    ]
+    lista_productos[0]["nombre"] = valor
+    with open(ruta, "w", encoding="utf-8") as f:
+        json.dump(lista_productos, f, ensure_ascii=False, indent=4)
+
+    with pytest.raises(ValueError, match="duplicado"):
+        cargar_productos_obj(ruta)
+
+            
+
+        
+        

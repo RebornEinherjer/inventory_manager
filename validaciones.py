@@ -1,12 +1,19 @@
 import math
 
 
+def normalizar_texto(texto):
+    if not isinstance(texto, str):
+        raise TypeError(f"El texto a normalizar debe ser una cadena de texto, se recibió {type(texto).__name__}")
+    return " ".join(texto.lower().split())
+
+
 def validar_productos(datos):
     admitidos = {"nombre", "precio", "stock", "categoria"}
 
     if not isinstance(datos, list):
         raise TypeError("Los datos deben entrar en forma de lista")
 
+    vistos = set()
     for indice, elemento in enumerate(datos):
 
         if not isinstance(elemento, dict):
@@ -51,10 +58,9 @@ def validar_productos(datos):
         if elemento["categoria"].strip() == "":
             raise ValueError("La categoria no puede ser una cadena vacia")
 
+        nombre_normalizado = normalizar_texto(elemento["nombre"])
+        if nombre_normalizado in vistos:
+            raise ValueError(f"Producto {elemento['nombre']!r} duplicado en el indice {indice}")
+        vistos.add(nombre_normalizado)
+
     return True
-
-def normalizar_texto(texto):
-    if not isinstance(texto, str):
-        raise TypeError("El texto a normalizar debe ser en formato de cadena de texto")
-    return " ".join(texto.lower().split())
-
