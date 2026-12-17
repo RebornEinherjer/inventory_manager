@@ -11,6 +11,13 @@ casos = [
 def raton():
     return Producto("Raton", 180, 10, "electronica")
 
+@pytest.mark.parametrize("campo, valor, error", [("nombre", 123, TypeError), ("precio", -120, ValueError),
+    ("stock", True, TypeError), ("categoria", 123, TypeError), ("nombre", "  ", ValueError)])
+def test_constructor_rechaza_valores_invalidos(campo, valor, error):
+    copia = {**diccionario}
+    copia[campo] = valor
+    with pytest.raises(error):
+        Producto(**copia)
 
 def test_validar_producto_a_diccionario(raton):
     

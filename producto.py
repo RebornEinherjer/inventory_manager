@@ -13,10 +13,13 @@ class Producto:
             stock (int): Cantidad disponible en inventario.
             categoria (str): Categoría a la que pertenece el producto.
         """
+        diccionario = {"nombre": nombre, "precio": precio, "stock": stock, "categoria": categoria}
+        validar_productos([diccionario])
         self.nombre = nombre
         self.precio = precio
         self.stock = stock
         self.categoria = categoria
+
 
     def __repr__(self):
         """
