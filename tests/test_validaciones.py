@@ -1,8 +1,9 @@
 import copy
 
 import pytest
-from validaciones import validar_productos as validar
 from validaciones import normalizar_texto as normalizar
+from validaciones import validar_productos as validar
+
 productos_validos = [
     {
         "nombre": "Raton",

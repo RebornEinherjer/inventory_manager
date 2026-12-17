@@ -1,5 +1,5 @@
 from producto import Producto
-from validaciones import validar_productos, normalizar_texto
+from validaciones import normalizar_texto, validar_productos
 
 
 def buscar_producto(productos, nombre):
