@@ -413,3 +413,49 @@ def test_eliminar_productos_invalidos(valor, error, lista_productos):
 def test_eliminar_productos_invalidos_lista():
     with pytest.raises(TypeError):
         eliminar_producto("hola", "raton logitech")
+
+
+def test_bajo_stock_retorna_umbral_3(lista_productos):
+    lista_original = lista_productos[:]
+    lista_nueva = productos_bajo_stock(lista_productos)
+    assert lista_productos == lista_original
+    assert lista_nueva[0] is lista_productos[2]
+    assert len(lista_nueva) == 1
+    
+    
+@pytest.mark.parametrize("valor, error", [(-2, ValueError), (True, TypeError), (2.2, TypeError), ("hola", TypeError)])
+def test_bajo_stock_umbral_invalido(lista_productos, valor, error):
+    lista_original = lista_productos[:]
+    with pytest.raises(error):
+        productos_bajo_stock(lista_productos, umbral=valor)
+    assert lista_productos == lista_original
+def test_bajo_stock_recibe_lista_invalida():
+    with pytest.raises(TypeError):
+        productos_bajo_stock("algo")
+
+
+@pytest.mark.parametrize("umbral, posiciones", [
+    (0, []),
+    (3, [2]),
+    (5, [0, 2]),
+    (10, [0, 1, 2, 3]),
+])
+def test_bajo_stock_umbral_personalizado(lista_productos, umbral, posiciones):
+    lista_original = lista_productos[:]
+    items = productos_bajo_stock(lista_productos, umbral=umbral)
+    lista_esperada = [lista_productos[indice] for indice in posiciones]
+    assert lista_productos == lista_original
+    assert len(lista_esperada) == len(items)
+    for producto, esperado  in zip(items, lista_esperada):
+        assert producto is esperado
+
+def test_bajo_stock_recibe_lista_vacia():
+    lista = productos_bajo_stock([])
+    assert lista == []
+
+
+    
+
+
+
+    

@@ -1,7 +1,7 @@
 from producto import Producto
 from validaciones import normalizar_texto, validar_productos
 
-
+UMBRAL_STOCK_BAJO = 3
 def buscar_producto(productos, nombre):
     if not isinstance(productos, list):
         raise TypeError("El parametro productos debe ser una lista de productos")
@@ -79,3 +79,21 @@ def eliminar_producto(productos, nombre):
     del productos[indice_eliminar]
 
     return producto
+
+def productos_bajo_stock(productos, umbral=UMBRAL_STOCK_BAJO):
+
+    if not isinstance(productos, list):
+        raise TypeError("El parametro productos debe ser una lista")
+    
+    for indice, item in enumerate(productos):
+        if not isinstance(item, Producto):
+            raise TypeError(f"El producto en el indice {indice} no es una instancia de producto")
+        
+    if not isinstance(umbral, int) or isinstance(umbral, bool):
+        raise TypeError("El umbral debe ser un numero entero")
+
+    if umbral < 0:
+        raise ValueError("El umbral debe ser mayor o igual a 0")
+    
+    lista_bajo_stock = [producto for producto in productos if producto.stock <= umbral]
+    return lista_bajo_stock
