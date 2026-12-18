@@ -62,3 +62,20 @@ def agregar_producto(productos, producto):
     if item is not None:
         raise ValueError(f"Ya existe un producto con  el nombre {item.nombre}")
     productos.append(producto)
+
+def eliminar_producto(productos, nombre):
+
+    if not isinstance(productos, list):
+        raise TypeError("El parametro productos debe ser una lista")
+    if not isinstance(nombre, str):
+        raise TypeError(f"El parametro nombre debe ser una string. Se recibió {type(nombre).__name__}")
+    nombre = normalizar_texto(nombre)
+    if nombre == "":
+        raise ValueError("El parametro nombre no puede ser una cadena vacia")
+    producto = buscar_producto(productos, nombre)
+    if producto is None:
+        raise ValueError("El producto ingresado no se encuentra en la lista")
+    indice_eliminar = next(indice for indice, elemento in enumerate(productos) if elemento is producto)
+    del productos[indice_eliminar]
+
+    return producto

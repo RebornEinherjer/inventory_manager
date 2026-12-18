@@ -388,4 +388,28 @@ def test_buscar_nombre_con_2_espacios():
         Producto("Raton  Logitech", 180, 5, "Tecnologia"),
         Producto("Teclado Corsair", 250, 10, "Tecnologia")]
     assert buscar_producto(lista, "Raton Logitech") is lista[0]
-    
+
+@pytest.mark.parametrize("nombre_original, nombre_sin_formato", [("Raton Logitech",  "RAton Logitech"), ("Teclado Corsair", " Teclado  Corsair"),
+    ("Monitor Samsung", "monitor  Samsung "), ("Auriculares Sony", "  auriculares  Sony  ")])
+def test_eliminar_producto_elimina_item_correcto(lista_productos, nombre_original, nombre_sin_formato):
+    lista_original = lista_productos[:]
+    item_por_eliminar = buscar_producto(lista_productos, nombre_original)
+    item_eliminado = eliminar_producto(lista_productos,nombre_sin_formato)
+    assert item_por_eliminar not in lista_productos
+    assert item_por_eliminar is item_eliminado
+    assert len(lista_original) == len(lista_productos) + 1
+
+def test_eliminar_producto_no_modifica_recibiendo_nombre_invalido(lista_productos):
+    lista_original = lista_productos[:]
+    with pytest.raises(ValueError):
+        eliminar_producto(lista_productos, "Gato")
+    assert lista_original == lista_productos
+
+@pytest.mark.parametrize("valor, error", [(123, TypeError), ("", ValueError), (" ", ValueError), (None, TypeError)])
+def test_eliminar_productos_invalidos(valor, error, lista_productos):
+    with pytest.raises(error):
+        eliminar_producto(lista_productos, valor)
+
+def test_eliminar_productos_invalidos_lista():
+    with pytest.raises(TypeError):
+        eliminar_producto("hola", "raton logitech")
