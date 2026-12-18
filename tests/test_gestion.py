@@ -453,8 +453,34 @@ def test_bajo_stock_recibe_lista_vacia():
     lista = productos_bajo_stock([])
     assert lista == []
 
+def test_valor_total(lista_productos):
+    total = valor_total_inventario(lista_productos)
+    assert total == 7300
 
-    
+def test_valor_total_producto_decimal():
+    productos = [
+    Producto("Mouse Logitech MX", 189.5, 5, "Tecnologia"),
+    Producto("Monitor Samsung 27\"", 899.75, 3, "Pantallas"),
+    Producto("Auriculares Sony WH‑CH720", 159.40, 8, "Audio")]
+    total = valor_total_inventario(productos)
+    assert total == pytest.approx(4921.95)
+
+def test_valor_total_lista_vacia():
+    total = valor_total_inventario([])
+    assert total == 0
+
+def test_valor_total_stock_0():
+    productos = [
+    Producto("Impresora HP DeskJet", 350, 2, "Tecnologia"),
+    Producto("Tablet Lenovo M10", 600, 0, "Tecnologia"),   
+    Producto("Barra de sonido LG", 420, 4, "Audio")]
+    total = valor_total_inventario(productos)
+    assert total == 2380
+
+@pytest.mark.parametrize("valor, error", [(["hola"], TypeError), ("hola", TypeError), (True, TypeError)])
+def test_valor_total_lista_invalida(valor, error):
+    with pytest.raises(error):
+        valor_total_inventario(valor)
 
 
 

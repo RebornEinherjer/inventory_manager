@@ -78,3 +78,8 @@ def productos_bajo_stock(productos, umbral=UMBRAL_STOCK_BAJO):
     
     lista_bajo_stock = [producto for producto in productos if producto.stock <= umbral]
     return lista_bajo_stock
+
+def valor_total_inventario(productos):
+    validar_lista_productos(productos)
+    return sum(producto.precio * producto.stock for producto in productos)
+    
