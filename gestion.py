@@ -1,13 +1,10 @@
-from producto import Producto
+from producto import Producto, validar_lista_productos
 from validaciones import normalizar_texto, validar_productos
 
 UMBRAL_STOCK_BAJO = 3
+        
 def buscar_producto(productos, nombre):
-    if not isinstance(productos, list):
-        raise TypeError("El parametro productos debe ser una lista de productos")
-    for indice, producto in enumerate(productos):
-        if not isinstance(producto, Producto):
-            raise TypeError(f"El producto en el indice: {indice}  No es una instancia valida")
+    validar_lista_productos(productos)
     nombre = normalizar_texto(nombre)
     if nombre== "":
         raise ValueError("El nombre del producto no puede ser una cadena vacia")
@@ -36,26 +33,18 @@ def filtrar_por_categoria(productos, categoria):
     categoria = normalizar_texto(categoria)
     if categoria == "":
         raise ValueError("El parametro categoria no puede ser una cadena vacia")
-    for indice, item in enumerate(productos):
-        if not isinstance(item, Producto):
-            raise TypeError(f"Cada objeto de la lista debe ser una instancia de la clase Producto. El indice {indice} no es")
+    validar_lista_productos(productos)
+    for item in productos:
         if normalizar_texto(item.categoria) == categoria:
             lista_nueva.append(item)    
     return lista_nueva
 
 
 def agregar_producto(productos, producto):
-    
-    if not isinstance(productos, list):
-        raise TypeError("El parametro productos debe ser una lista")
-    
     if not isinstance(producto, Producto):
         raise TypeError("El parametro productos debe ser una instancia de Producto")
 
-    for indice, item in enumerate(productos):
-        if not isinstance(item, Producto):
-            raise TypeError(f"El producto en el indice {indice} no es una instancia de producto")
-
+    validar_lista_productos(productos)
     validar_productos([producto.to_dict()])
     item = buscar_producto(productos, producto.nombre)
 
@@ -64,9 +53,7 @@ def agregar_producto(productos, producto):
     productos.append(producto)
 
 def eliminar_producto(productos, nombre):
-
-    if not isinstance(productos, list):
-        raise TypeError("El parametro productos debe ser una lista")
+    validar_lista_productos(productos)
     if not isinstance(nombre, str):
         raise TypeError(f"El parametro nombre debe ser una string. Se recibió {type(nombre).__name__}")
     nombre = normalizar_texto(nombre)
@@ -81,13 +68,7 @@ def eliminar_producto(productos, nombre):
     return producto
 
 def productos_bajo_stock(productos, umbral=UMBRAL_STOCK_BAJO):
-
-    if not isinstance(productos, list):
-        raise TypeError("El parametro productos debe ser una lista")
-    
-    for indice, item in enumerate(productos):
-        if not isinstance(item, Producto):
-            raise TypeError(f"El producto en el indice {indice} no es una instancia de producto")
+    validar_lista_productos(productos)
         
     if not isinstance(umbral, int) or isinstance(umbral, bool):
         raise TypeError("El umbral debe ser un numero entero")

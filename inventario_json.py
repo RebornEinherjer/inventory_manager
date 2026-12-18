@@ -1,6 +1,6 @@
 import json
 import os
-from producto import Producto
+from producto import Producto, validar_lista_productos
 from validaciones import validar_productos as validar
 from pathlib import Path
 
@@ -26,9 +26,8 @@ def guardar_productos(productos, ruta):
     lista_guardar = []
     ruta_original = Path(ruta)
     ruta_temporal = ruta_original.with_name(ruta_original.name + ".tmp")
+    validar_lista_productos(productos)
     for producto in productos:
-        if not isinstance(producto, Producto):
-            raise TypeError("Todos los elementos deben ser instancias de Producto")
         item = producto.to_dict() 
         lista_guardar.append(item)
     validar(lista_guardar)

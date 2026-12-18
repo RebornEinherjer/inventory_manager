@@ -1,5 +1,11 @@
 from validaciones import validar_productos
 
+def validar_lista_productos(productos):
+    if not isinstance(productos, list):
+            raise TypeError("El parametro productos debe ser una lista de productos")
+    for indice, item in enumerate(productos):
+        if not isinstance(item, Producto):
+            raise TypeError(f"El producto en el indice {indice} no es una instancia de producto")
 
 class Producto:
     """Representa un producto con nombre, precio, stock y categoría."""

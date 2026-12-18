@@ -1,6 +1,5 @@
 import math
 
-
 def normalizar_texto(texto):
     if not isinstance(texto, str):
         raise TypeError(f"El texto a normalizar debe ser una cadena de texto, se recibió {type(texto).__name__}")
