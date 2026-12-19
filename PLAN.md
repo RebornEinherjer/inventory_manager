@@ -2,8 +2,8 @@
 
 ## Alcance v0.1
 Validación en Producto.__init__, integridad (duplicados y guardado atómico),
-eliminar_producto, consultas (bajo stock y valor total), test de integración,
-CLI con argparse, README en inglés, CI, LICENSE y tag v0.1.0.
+eliminar, consultas (bajo stock y valor total), test de integración,
+CLI en inglés con argparse, README en inglés, CI, LICENSE y tag v0.1.0.
 
 ## Estado
 - [x] Git, .gitignore, pytest.ini, repositorio en GitHub
@@ -12,9 +12,12 @@ CLI con argparse, README en inglés, CI, LICENSE y tag v0.1.0.
 - [x] Validación en Producto.__init__
 - [x] Guardado atómico (temporal + os.replace), con tests de fallo con monkeypatch
 - [x] eliminar_producto
-- [ ] productos_bajo_stock y valor_total_inventario
-- [ ] Docstrings y contratos de gestion.py; mensajes de error con índice
-- [ ] Test de integración: cargar, operar, guardar y recargar
+- [x] productos_bajo_stock y valor_total_inventario
+- [x] validar_lista_productos compartida (refactorización)
+- [x] Docstrings de gestion.py
+- [x] Test de integración: cargar, operar, guardar y recargar
+- [x] Diseño de la CLI
+- [ ] Mensajes de error al inglés
 - [ ] CLI con argparse y sus tests
 - [ ] README (EN), GitHub Actions, LICENSE, tag v0.1.0, repositorio público
 - [ ] Verificar clonando en una carpeta limpia
@@ -31,9 +34,17 @@ CLI con argparse, README en inglés, CI, LICENSE y tag v0.1.0.
 | 17-dic | productos_bajo_stock: umbral por defecto 3, <= | Decisión de negocio del autor |
 | 17-dic | valor_total_inventario: sum sin redondear; la CLI formatea | float ya limita; Decimal en el Roadmap |
 | 18-dic | Registro de movimientos fuera de v0.1 | Requiere modelo, formato y cálculo nuevos; varios días |
+| 18-dic | validar_lista_productos en producto.py | Lo importan gestion e inventario_json sin import circular |
+| 18-dic | CLI con argparse y subcomandos: list, search, add, stock, delete, filter, low-stock, total-value | Uno por función de gestion.py |
+| 18-dic | v0.1: CLI, mensajes de error y README en inglés; código interno en español | Coherencia de cara al usuario sin arriesgar la publicación |
+| 18-dic | Fichero por defecto inventario.json; opción --file | Tests siempre con tmp_path |
+| 18-dic | delete pide confirmación; --yes para saltarla | Evitar errores humanos; permite scripts y tests |
+| 18-dic | Fichero inexistente: list muestra vacío con aviso; add lo crea. JSON corrupto: siempre error | No sobrescribir datos recuperables |
+| 18-dic | La CLI captura los errores, muestra un mensaje y sale con código 1 | Legible para el usuario, estándar para scripts |
 
 ## Roadmap
 ### v0.2 — Modelo más robusto
+- Traducir el código interno al inglés (nombres, módulos, docstrings, tests)
 - property con setters o dataclasses
 - Precios con Decimal o en céntimos
 - Evitar la doble validación en from_dict
@@ -41,6 +52,7 @@ CLI con argparse, README en inglés, CI, LICENSE y tag v0.1.0.
 - Excepción propia ProductoNoEncontrado
 - Umbral mínimo de stock configurable por producto
 - Fusión de stock al agregar un producto existente
+- Papelera para recuperar productos eliminados
 
 ### v0.3 — Movimientos
 - Registro de compras y ventas (producto, cantidad, fecha)
