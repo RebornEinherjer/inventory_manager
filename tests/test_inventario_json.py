@@ -40,7 +40,7 @@ def test_guardar_productos_crea_archivo(ruta, lista_productos):
 
 def test_guardar_productos_nombres_duplicados(ruta):
     lista = [Producto("raton", 180, 5, "tecnologia"), Producto("  RatoN  ", 100, 10, "tecnologia")]
-    with pytest.raises(ValueError, match="duplicado"):
+    with pytest.raises(ValueError, match="Duplicate"):
         guardar_productos(lista, ruta)
     assert not ruta.exists()
 
@@ -52,7 +52,7 @@ def test_guardar_conserva_original_si_falla_escritura(monkeypatch, crear_archivo
     ruta_temporal = ruta_original.with_name(ruta_original.name + ".tmp")
     lista_alternativa = [Producto("Botella", 5, 20, "miscelanea")]
     def dump_que_falla(*args, **kwargs):
-        raise OSError("Fallo simulado al escribir")
+        raise OSError("Simulated write failure")
     monkeypatch.setattr(json, "dump", dump_que_falla )
     with pytest.raises(OSError):
         guardar_productos(lista_alternativa, ruta_original)
@@ -66,7 +66,7 @@ def test_guardar_conserva_original_si_falla_reemplazo(monkeypatch, crear_archivo
     ruta_temporal = ruta_original.with_name(ruta_original.name + ".tmp")
     lista_alternativa = [Producto("Botella", 5, 20, "miscelanea")]
     def replace_que_falla(*args, **kwargs):
-        raise PermissionError("Fallo simulado al reemplazar")
+        raise PermissionError("Simulated replace failure")
     monkeypatch.setattr(os, "replace", replace_que_falla)
     with pytest.raises(PermissionError):
         guardar_productos(lista_alternativa, ruta_original)
@@ -122,7 +122,7 @@ def test_cargar_rechaza_nombres_duplicados(ruta, valor):
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(lista_productos, f, ensure_ascii=False, indent=4)
 
-    with pytest.raises(ValueError, match="duplicado"):
+    with pytest.raises(ValueError, match="Duplicate"):
         cargar_productos_obj(ruta)
 
             

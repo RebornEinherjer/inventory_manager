@@ -26,7 +26,7 @@ def buscar_producto(productos, nombre):
     validar_lista_productos(productos)
     nombre = normalizar_texto(nombre)
     if nombre== "":
-        raise ValueError("El nombre del producto no puede ser una cadena vacia")
+        raise ValueError("Product name cannot be empty")
     for producto in productos:
         if normalizar_texto(producto.nombre) == nombre:
             return producto
@@ -51,12 +51,12 @@ def actualizar_stock(producto, cantidad):
         ValueError: Si el stock resultante sería menor que cero.
     """
     if not isinstance(producto, Producto):
-        raise TypeError("El producto no es una instancia valida")
+        raise TypeError("product must be a Producto instance")
     if not isinstance(cantidad, int) or isinstance(cantidad, bool):
-        raise TypeError("La cantidad a actualizar debe ser un numero entero")
+        raise TypeError("Quantity must be an integer")
     stock_nuevo = producto.stock + cantidad
     if stock_nuevo < 0:
-        raise ValueError("el Stock no puede ser menor a 0")
+        raise ValueError("Stock cannot go below 0")
     producto.stock = stock_nuevo
     
 
@@ -79,13 +79,11 @@ def filtrar_por_categoria(productos, categoria):
         ValueError: Si categoria está vacía tras normalizarla.
     """
     lista_nueva = []
-    if not isinstance(productos, list):
-        raise TypeError("El parametro productos debe ser una lista de objetos de instancia Producto")
     if not isinstance(categoria, str):
-        raise TypeError("El parametro categoria debe ser una cadena de texto")
+        raise TypeError("Category must be a string")
     categoria = normalizar_texto(categoria)
     if categoria == "":
-        raise ValueError("El parametro categoria no puede ser una cadena vacia")
+        raise ValueError("Category cannot be empty")
     validar_lista_productos(productos)
     for item in productos:
         if normalizar_texto(item.categoria) == categoria:
@@ -113,14 +111,14 @@ def agregar_producto(productos, producto):
         ValueError: Si ya existe un producto con el mismo nombre.
     """
     if not isinstance(producto, Producto):
-        raise TypeError("El parametro productos debe ser una instancia de Producto")
+        raise TypeError("product must be a Producto instance")
 
     validar_lista_productos(productos)
     validar_productos([producto.to_dict()])
     item = buscar_producto(productos, producto.nombre)
 
     if item is not None:
-        raise ValueError(f"Ya existe un producto con  el nombre {item.nombre}")
+        raise ValueError(f"A product named {item.nombre!r} already exists")
     productos.append(producto)
 
 def eliminar_producto(productos, nombre):
@@ -143,13 +141,13 @@ def eliminar_producto(productos, nombre):
     """
     validar_lista_productos(productos)
     if not isinstance(nombre, str):
-        raise TypeError(f"El parametro nombre debe ser una string. Se recibió {type(nombre).__name__}")
+        raise TypeError(f"Name must be a string, got {type(nombre).__name__}")
     nombre = normalizar_texto(nombre)
     if nombre == "":
-        raise ValueError("El parametro nombre no puede ser una cadena vacia")
+        raise ValueError("Product name cannot be empty")
     producto = buscar_producto(productos, nombre)
     if producto is None:
-        raise ValueError("El producto ingresado no se encuentra en la lista")
+        raise ValueError("Product not found")
     indice_eliminar = next(indice for indice, elemento in enumerate(productos) if elemento is producto)
     del productos[indice_eliminar]
 
@@ -178,10 +176,10 @@ def productos_bajo_stock(productos, umbral=UMBRAL_STOCK_BAJO):
     validar_lista_productos(productos)
         
     if not isinstance(umbral, int) or isinstance(umbral, bool):
-        raise TypeError("El umbral debe ser un numero entero")
+        raise TypeError("Threshold must be an integer")
 
     if umbral < 0:
-        raise ValueError("El umbral debe ser mayor o igual a 0")
+        raise ValueError("Threshold must be 0 or greater")
     
     lista_bajo_stock = [producto for producto in productos if producto.stock <= umbral]
     return lista_bajo_stock

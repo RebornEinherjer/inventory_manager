@@ -2,10 +2,10 @@ from validaciones import validar_productos
 
 def validar_lista_productos(productos):
     if not isinstance(productos, list):
-            raise TypeError("El parametro productos debe ser una lista de productos")
+            raise TypeError("products must be a list of Producto instances")
     for indice, item in enumerate(productos):
         if not isinstance(item, Producto):
-            raise TypeError(f"El producto en el indice {indice} no es una instancia de producto")
+            raise TypeError(f"Item at index {indice} is not a Producto instance")
 
 class Producto:
     """Representa un producto con nombre, precio, stock y categoría."""
@@ -75,7 +75,7 @@ class Producto:
             Producto: Una nueva instancia creada con los valores del diccionario.
         """
         if not isinstance(diccionario, dict):
-            raise TypeError("Los datos deben ser un diccionario")
+            raise TypeError("Product data must be a dictionary")
 
         validar_productos([diccionario])
         return cls(diccionario["nombre"], diccionario["precio"], diccionario["stock"], diccionario["categoria"])
