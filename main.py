@@ -3,8 +3,10 @@ import sys
 
 from gestion import (
     UMBRAL_STOCK_BAJO,
+    actualizar_stock,
     agregar_producto,
     buscar_producto,
+    eliminar_producto,
     filtrar_por_categoria,
     productos_bajo_stock,
     valor_total_inventario,
@@ -30,6 +32,35 @@ def load_products(path, warn=True):
     return products
 
 
+def run_delete(args):
+    products = load_products(args.file)
+    product = buscar_producto(products, args.name)
+    if product is None:
+        raise ValueError(f"Product {args.name!r} not found")
+
+    if not args.yes:
+        answer = input(f"Delete {format_product(product)}? [y/N] ")
+        if answer.strip().lower() not in ("y", "yes"):
+            print("Cancelled.")
+            return 0
+
+    eliminar_producto(products, args.name)
+    guardar_productos(products, args.file)
+    print(f"Deleted: {format_product(product)}")
+    return 0
+
+def run_stock(args):    
+    products = load_products(args.file)
+    to_update = buscar_producto(products, args.name)
+    if to_update is None:
+        raise ValueError(f"Product {args.name!r} not found.")
+    actualizar_stock(to_update, args.quantity)
+    guardar_productos(products, args.file)
+    print(f"Updated: {format_product(to_update)}")
+
+    return 0
+
+
 def run_low_stock(args):
     products = load_products(args.file)
     low_stock = productos_bajo_stock(products, args.threshold)
@@ -52,7 +83,9 @@ def run_filter(args):
     products = load_products(args.file)
     filtered_list = filtrar_por_categoria(products, args.category)
     if not filtered_list:
-        print(f"There are no products in the {args.category} category in the inventory.")
+        print(
+            f"There are no products in the {args.category} category in the inventory."
+        )
     else:
         for product in filtered_list:
             print(format_product(product))
@@ -128,7 +161,7 @@ def main(argv=None):
         "--threshold",
         type=int,
         default=UMBRAL_STOCK_BAJO,
-        help="Stock threshold for the low-stock command.",
+        help="Stock threshold for the low-stock command",
     )
 
     # Command total_value
@@ -136,6 +169,21 @@ def main(argv=None):
         "total-value", parents=[common], help="Show the total value of the inventory"
     )
 
+    # Command stock
+    stock_parser = subparsers.add_parser(
+        "stock",
+        parents=[common],
+        help="Modify stock values for a product in the inventory",
+    )
+    stock_parser.add_argument("name")
+    stock_parser.add_argument("quantity", type=int)
+
+    # Command delete
+    delete_parser = subparsers.add_parser(
+        "delete", parents=[common], help="Delete a product from the inventory"
+    )
+    delete_parser.add_argument("name")
+    delete_parser.add_argument("--yes", action="store_true", help="Delete without asking for confirmation")
     # Command arguments
     args = parser.parse_args(argv)
     try:
@@ -151,6 +199,11 @@ def main(argv=None):
             return run_low_stock(args)
         elif args.command == "total-value":
             return run_total_value(args)
+        elif args.command == "stock":
+            return run_stock(args)
+        elif args.command == "delete":
+            return run_delete(args)
+
     except (ValueError, TypeError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
