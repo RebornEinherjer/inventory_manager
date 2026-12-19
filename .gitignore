@@ -3,3 +3,4 @@ __pycache__/
 .coverage
 .venv/
 .ruff_cache/
+inventario.json
