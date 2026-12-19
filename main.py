@@ -44,7 +44,7 @@ def run_low_stock(args):
 def run_total_value(args):
     products = load_products(args.file)
     value = valor_total_inventario(products)
-    print(f"total inventory value: {value:.2f}")
+    print(f"Total inventory value: {value:.2f}")
     return 0
 
 
@@ -52,7 +52,7 @@ def run_filter(args):
     products = load_products(args.file)
     filtered_list = filtrar_por_categoria(products, args.category)
     if not filtered_list:
-        print(f"There are no products in the {args.category} category in the inventory")
+        print(f"There are no products in the {args.category} category in the inventory.")
     else:
         for product in filtered_list:
             print(format_product(product))
@@ -108,7 +108,7 @@ def main(argv=None):
     add_parser.add_argument("category")
     # Command search
     search_parser = subparsers.add_parser(
-        "search", parents=[common], help="Searches for an item in the inventory"
+        "search", parents=[common], help="Search for a product by name"
     )
     search_parser.add_argument("name")
 
@@ -128,7 +128,7 @@ def main(argv=None):
         "--threshold",
         type=int,
         default=UMBRAL_STOCK_BAJO,
-        help="Stock threshold for the low-stock command",
+        help="Stock threshold for the low-stock command.",
     )
 
     # Command total_value
