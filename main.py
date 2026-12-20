@@ -155,7 +155,7 @@ def main(argv=None):
     low_stock_parser = subparsers.add_parser(
         "low-stock",
         parents=[common],
-        help="Search for any item whose inventory is below the threshold",
+        help="Show products at or below the stock threshold",
     )
     low_stock_parser.add_argument(
         "--threshold",
