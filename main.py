@@ -2,17 +2,17 @@ import argparse
 import sys
 
 from gestion import (
-    UMBRAL_STOCK_BAJO,
-    actualizar_stock,
-    agregar_producto,
-    buscar_producto,
-    eliminar_producto,
-    filtrar_por_categoria,
-    productos_bajo_stock,
-    valor_total_inventario,
+    LOW_STOCK_THRESHOLD,
+    add_product,
+    calculate_total_value,
+    delete_product,
+    filter_by_category,
+    find_product,
+    get_low_stock_products,
+    update_stock,
 )
-from inventario_json import cargar_productos_obj, guardar_productos
-from producto import Producto
+from inventario_json import load_products_from_json, save_products
+from producto import Product
 
 
 def format_product(product):
@@ -21,7 +21,7 @@ def format_product(product):
 
 def load_products(path, warn=True):
     try:
-        products = cargar_productos_obj(path)
+        products = load_products_from_json(path)
     except FileNotFoundError:
         if warn:
             print(
@@ -34,7 +34,7 @@ def load_products(path, warn=True):
 
 def run_delete(args):
     products = load_products(args.file)
-    product = buscar_producto(products, args.name)
+    product = find_product(products, args.name)
     if product is None:
         raise ValueError(f"Product {args.name!r} not found")
 
@@ -44,18 +44,18 @@ def run_delete(args):
             print("Cancelled.")
             return 0
 
-    eliminar_producto(products, args.name)
-    guardar_productos(products, args.file)
+    delete_product(products, args.name)
+    save_products(products, args.file)
     print(f"Deleted: {format_product(product)}")
     return 0
 
 def run_stock(args):    
     products = load_products(args.file)
-    to_update = buscar_producto(products, args.name)
+    to_update = find_product(products, args.name)
     if to_update is None:
         raise ValueError(f"Product {args.name!r} not found.")
-    actualizar_stock(to_update, args.quantity)
-    guardar_productos(products, args.file)
+    update_stock(to_update, args.quantity)
+    save_products(products, args.file)
     print(f"Updated: {format_product(to_update)}")
 
     return 0
@@ -63,7 +63,7 @@ def run_stock(args):
 
 def run_low_stock(args):
     products = load_products(args.file)
-    low_stock = productos_bajo_stock(products, args.threshold)
+    low_stock = get_low_stock_products(products, args.threshold)
     if not low_stock:
         print("There are no products with stock at or below the threshold in the inventory")
     else:
@@ -71,17 +71,16 @@ def run_low_stock(args):
             print(format_product(product))
     return 0
 
-
 def run_total_value(args):
     products = load_products(args.file)
-    value = valor_total_inventario(products)
+    value = calculate_total_value(products)
     print(f"Total inventory value: {value:.2f}")
     return 0
 
 
 def run_filter(args):
     products = load_products(args.file)
-    filtered_list = filtrar_por_categoria(products, args.category)
+    filtered_list = filter_by_category(products, args.category)
     if not filtered_list:
         print(
             f"There are no products in the {args.category} category in the inventory."
@@ -94,7 +93,7 @@ def run_filter(args):
 
 def run_search(args):
     products = load_products(args.file)
-    searched_product = buscar_producto(products, args.name)
+    searched_product = find_product(products, args.name)
     if searched_product is None:
         raise ValueError(f"Product {args.name!r} not found")
     print(format_product(searched_product))
@@ -112,9 +111,9 @@ def run_list(args):
 
 def run_add(args):
     products = load_products(args.file, warn=False)
-    product = Producto(args.name, args.price, args.stock, args.category)
-    agregar_producto(products, product)
-    guardar_productos(products, args.file)
+    product = Product(args.name, args.price, args.stock, args.category)
+    add_product(products, product)
+    save_products(products, args.file)
     print(f"Added: {format_product(product)}")
     return 0
 
@@ -160,7 +159,7 @@ def main(argv=None):
     low_stock_parser.add_argument(
         "--threshold",
         type=int,
-        default=UMBRAL_STOCK_BAJO,
+        default=LOW_STOCK_THRESHOLD,
         help="Stock threshold for the low-stock command",
     )
 

@@ -1,9 +1,9 @@
-from producto import Producto, validar_lista_productos
-from validaciones import normalizar_texto, validar_productos
+from producto import Product, validate_product_list
+from validaciones import normalize_text, validate_products
 
-UMBRAL_STOCK_BAJO = 3
+LOW_STOCK_THRESHOLD = 3
         
-def buscar_producto(productos, nombre):
+def find_product(productos, nombre):
     """Busca un producto en el inventario según su nombre.
 
     La búsqueda ignora mayúsculas y espacios sobrantes, permitiendo
@@ -23,16 +23,16 @@ def buscar_producto(productos, nombre):
         ValueError: Si nombre está vacío tras normalizarlo.
     """
 
-    validar_lista_productos(productos)
-    nombre = normalizar_texto(nombre)
+    validate_product_list(productos)
+    nombre = normalize_text(nombre)
     if nombre== "":
         raise ValueError("Product name cannot be empty")
     for producto in productos:
-        if normalizar_texto(producto.nombre) == nombre:
+        if normalize_text(producto.nombre) == nombre:
             return producto
 
 
-def actualizar_stock(producto, cantidad):
+def update_stock(producto, cantidad):
     """Actualiza el stock de un producto sumando una cantidad dada.
 
     La operación puede incrementar o disminuir el stock, siempre que
@@ -50,7 +50,7 @@ def actualizar_stock(producto, cantidad):
         TypeError: Si producto no es un Producto o cantidad no es entero.
         ValueError: Si el stock resultante sería menor que cero.
     """
-    if not isinstance(producto, Producto):
+    if not isinstance(producto, Product):
         raise TypeError("product must be a Producto instance")
     if not isinstance(cantidad, int) or isinstance(cantidad, bool):
         raise TypeError("Quantity must be an integer")
@@ -60,7 +60,7 @@ def actualizar_stock(producto, cantidad):
     producto.stock = stock_nuevo
     
 
-def filtrar_por_categoria(productos, categoria):
+def filter_by_category(productos, categoria):
     """Devuelve los productos que pertenecen a una categoría.
 
     La comparación ignora mayúsculas y espacios sobrantes. El resultado es
@@ -81,17 +81,17 @@ def filtrar_por_categoria(productos, categoria):
     lista_nueva = []
     if not isinstance(categoria, str):
         raise TypeError("Category must be a string")
-    categoria = normalizar_texto(categoria)
+    categoria = normalize_text(categoria)
     if categoria == "":
         raise ValueError("Category cannot be empty")
-    validar_lista_productos(productos)
+    validate_product_list(productos)
     for item in productos:
-        if normalizar_texto(item.categoria) == categoria:
+        if normalize_text(item.categoria) == categoria:
             lista_nueva.append(item)    
     return lista_nueva
 
 
-def agregar_producto(productos, producto):
+def add_product(productos, producto):
     """Agrega un producto al inventario si no existe otro con el mismo nombre.
 
     Se valida que el producto sea una instancia correcta y que cumpla
@@ -110,18 +110,18 @@ def agregar_producto(productos, producto):
         TypeError: Si producto no es una instancia válida de Producto.
         ValueError: Si ya existe un producto con el mismo nombre.
     """
-    if not isinstance(producto, Producto):
+    if not isinstance(producto, Product):
         raise TypeError("product must be a Producto instance")
 
-    validar_lista_productos(productos)
-    validar_productos([producto.to_dict()])
-    item = buscar_producto(productos, producto.nombre)
+    validate_product_list(productos)
+    validate_products([producto.to_dict()])
+    item = find_product(productos, producto.nombre)
 
     if item is not None:
         raise ValueError(f"A product named {item.nombre!r} already exists")
     productos.append(producto)
 
-def eliminar_producto(productos, nombre):
+def delete_product(productos, nombre):
     """Elimina un producto del inventario buscándolo por su nombre.
 
     La búsqueda ignora mayúsculas y espacios sobrantes, igual que
@@ -139,13 +139,13 @@ def eliminar_producto(productos, nombre):
         TypeError: Si productos no es una lista de Producto o nombre no es texto.
         ValueError: Si nombre está vacío o no existe ningún producto con ese nombre.
     """
-    validar_lista_productos(productos)
+    validate_product_list(productos)
     if not isinstance(nombre, str):
         raise TypeError(f"Name must be a string, got {type(nombre).__name__}")
-    nombre = normalizar_texto(nombre)
+    nombre = normalize_text(nombre)
     if nombre == "":
         raise ValueError("Product name cannot be empty")
-    producto = buscar_producto(productos, nombre)
+    producto = find_product(productos, nombre)
     if producto is None:
         raise ValueError("Product not found")
     indice_eliminar = next(indice for indice, elemento in enumerate(productos) if elemento is producto)
@@ -153,7 +153,7 @@ def eliminar_producto(productos, nombre):
 
     return producto
 
-def productos_bajo_stock(productos, umbral=UMBRAL_STOCK_BAJO):
+def get_low_stock_products(productos, umbral=LOW_STOCK_THRESHOLD):
     """Devuelve los productos cuyo stock es menor o igual que el umbral.
 
     El umbral es inclusivo: con el valor por defecto (3), un producto con
@@ -173,7 +173,7 @@ def productos_bajo_stock(productos, umbral=UMBRAL_STOCK_BAJO):
         TypeError: Si productos no es una lista de Producto o umbral no es un entero.
         ValueError: Si umbral es negativo.
     """
-    validar_lista_productos(productos)
+    validate_product_list(productos)
         
     if not isinstance(umbral, int) or isinstance(umbral, bool):
         raise TypeError("Threshold must be an integer")
@@ -184,7 +184,7 @@ def productos_bajo_stock(productos, umbral=UMBRAL_STOCK_BAJO):
     lista_bajo_stock = [producto for producto in productos if producto.stock <= umbral]
     return lista_bajo_stock
 
-def valor_total_inventario(productos):
+def calculate_total_value(productos):
     """Calcula el valor total del inventario.
 
     Suma precio * stock de cada producto. El resultado no se redondea;
@@ -200,6 +200,6 @@ def valor_total_inventario(productos):
     Raises:
         TypeError: Si productos no es una lista de Producto.
     """
-    validar_lista_productos(productos)
+    validate_product_list(productos)
     return sum(producto.precio * producto.stock for producto in productos)
     

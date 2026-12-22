@@ -1,12 +1,12 @@
 import math
 
-def normalizar_texto(texto):
+def normalize_text(texto):
     if not isinstance(texto, str):
         raise TypeError(f"Text to normalize must be a string, got {type(texto).__name__}")
     return " ".join(texto.lower().split())
 
 
-def validar_productos(datos):
+def validate_products(datos):
     admitidos = {"nombre", "precio", "stock", "categoria"}
 
     if not isinstance(datos, list):
@@ -57,7 +57,7 @@ def validar_productos(datos):
         if elemento["categoria"].strip() == "":
             raise ValueError(f"Category at index {indice} cannot be empty")
 
-        nombre_normalizado = normalizar_texto(elemento["nombre"])
+        nombre_normalizado = normalize_text(elemento["nombre"])
         if nombre_normalizado in vistos:
             raise ValueError(f"Duplicate product {elemento['nombre']!r} at index {indice}")
         vistos.add(nombre_normalizado)

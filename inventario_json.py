@@ -1,10 +1,10 @@
 import json
 import os
-from producto import Producto, validar_lista_productos
-from validaciones import validar_productos as validar
+from producto import Product, validate_product_list
+from validaciones import validate_products as validate
 from pathlib import Path
 
-def guardar_productos(productos, ruta):
+def save_products(productos, ruta):
     """
     Guarda una lista de objetos Producto en un archivo JSON.
 
@@ -26,11 +26,11 @@ def guardar_productos(productos, ruta):
     lista_guardar = []
     ruta_original = Path(ruta)
     ruta_temporal = ruta_original.with_name(ruta_original.name + ".tmp")
-    validar_lista_productos(productos)
+    validate_product_list(productos)
     for producto in productos:
         item = producto.to_dict() 
         lista_guardar.append(item)
-    validar(lista_guardar)
+    validate(lista_guardar)
     try:
         with open(ruta_temporal, "w", encoding="utf-8") as f:
             json.dump(lista_guardar, f, ensure_ascii=False, indent=4)
@@ -39,15 +39,15 @@ def guardar_productos(productos, ruta):
         ruta_temporal.unlink(missing_ok=True)
         raise
 
-def cargar_productos(ruta):
+def load_products_dicts(ruta):
     with open(ruta, "r", encoding="utf-8") as f:
         contenido = json.load(f)
-    validar(contenido)
+    validate(contenido)
     return contenido    
 
-def cargar_productos_obj(ruta):
-    productos = cargar_productos(ruta)
+def load_products_from_json(ruta):
+    productos = load_products_dicts(ruta)
     lista = []
     for item in productos:
-        lista.append(Producto.from_dict(item))
+        lista.append(Product.from_dict(item))
     return lista

@@ -1,5 +1,5 @@
 import pytest
-from producto import Producto
+from producto import Product
 
 
 diccionario ={"nombre": "Raton", "precio": 180, "stock": 10, "categoria": "electronica"}
@@ -9,7 +9,7 @@ casos = [
 
 @pytest.fixture
 def raton():
-    return Producto("Raton", 180, 10, "electronica")
+    return Product("Raton", 180, 10, "electronica")
 
 @pytest.mark.parametrize("campo, valor, error", [("nombre", 123, TypeError), ("precio", -120, ValueError),
     ("stock", True, TypeError), ("categoria", 123, TypeError), ("nombre", "  ", ValueError)])
@@ -17,7 +17,7 @@ def test_constructor_rechaza_valores_invalidos(campo, valor, error):
     copia = {**diccionario}
     copia[campo] = valor
     with pytest.raises(error):
-        Producto(**copia)
+        Product(**copia)
 
 def test_validar_producto_a_diccionario(raton):
     
@@ -30,23 +30,23 @@ def test_validar_diccionario_correcto(raton):
 @pytest.mark.parametrize("valor", [None, "hola"])
 def test_validar_argumentos(valor):
     with pytest.raises(TypeError):
-        Producto.from_dict(valor)
+        Product.from_dict(valor)
 
 def test_validar_precio_negativo():
     diccionario = {"nombre": "Raton", "precio": 180, "stock": 10, "categoria": "electronica"}
     diccionario["precio"] = -120
     with pytest.raises(ValueError):
-        Producto.from_dict(diccionario)
+        Product.from_dict(diccionario)
 
 
 @pytest.mark.parametrize("diccionario", casos)
 def test_from_dict_claves_faltantes(diccionario):
     with pytest.raises(ValueError):
-        Producto.from_dict(diccionario)
+        Product.from_dict(diccionario)
 
 
 def test_validar_atributos_producto_desde_diccionario():
-    item = Producto.from_dict(diccionario)
+    item = Product.from_dict(diccionario)
     assert item.nombre == "Raton"
     assert item.precio == 180
     assert item.stock == 10
