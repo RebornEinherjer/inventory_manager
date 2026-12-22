@@ -1,64 +1,86 @@
-# Gestor de Inventario — Plan v0.1 (publicar el 19-dic, margen el 20)
+# Inventory Manager — Project Plan
 
-## Alcance v0.1
-Validación en Producto.__init__, integridad (duplicados y guardado atómico),
-eliminar, consultas (bajo stock y valor total), test de integración,
-CLI en inglés con argparse, README en inglés, CI, LICENSE y tag v0.1.0.
+## v0.1 (released Dec 20, 2026)
+Validation in `Producto.__init__`, data integrity (duplicate prevention and atomic saving),
+product deletion, queries (low stock and total value), integration test,
+English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 
-## Estado
-- [x] Git, .gitignore, pytest.ini, repositorio en GitHub
-- [x] normalizar_texto compartida (colapsa espacios); usada en buscar y filtrar
-- [x] Rechazo de nombres duplicados al cargar y guardar
-- [x] Validación en Producto.__init__
-- [x] Guardado atómico (temporal + os.replace), con tests de fallo con monkeypatch
-- [x] eliminar_producto
-- [x] productos_bajo_stock y valor_total_inventario
-- [x] validar_lista_productos compartida (refactorización)
-- [x] Docstrings de gestion.py
-- [x] Test de integración: cargar, operar, guardar y recargar
-- [x] Diseño de la CLI
-- [ ] Mensajes de error al inglés
-- [ ] CLI con argparse y sus tests
-- [ ] README (EN), GitHub Actions, LICENSE, tag v0.1.0, repositorio público
-- [ ] Verificar clonando en una carpeta limpia
+## Status
+- [x] Git, .gitignore, pytest.ini, GitHub repository
+- [x] Shared `normalizar_texto` (collapses whitespace), used for searching and filtering
+- [x] Duplicate product names rejected when loading and saving
+- [x] Validation in `Producto.__init__`
+- [x] Atomic saving (temporary file + `os.replace`), with failure tests using monkeypatch
+- [x] `eliminar_producto`
+- [x] `productos_bajo_stock` and `valor_total_inventario`
+- [x] Shared `validar_lista_productos` (refactoring)
+- [x] Docstrings for gestion.py
+- [x] Integration test: load, operate, save and reload
+- [x] CLI design
+- [x] Error messages translated to English
+- [x] CLI with argparse and its tests
+- [x] README (EN), GitHub Actions, LICENSE, v0.1.0 tag, public repository
+- [x] Verified by cloning into a clean folder
 
-## Registro de decisiones
-| Fecha | Decisión | Motivo |
+## Decision log
+| Date | Decision | Reason |
 |---|---|---|
-| 16-dic | Validar en __init__ y en las fronteras; property a v0.2 | Evita nacer inválido sin reescribir los tests que mutan |
-| 17-dic | normalizar_texto genérica en validaciones.py, colapsa espacios internos | Una sola definición de "mismo texto"; módulo base sin dependencias |
-| 17-dic | Duplicados: ValueError, no se eliminan en silencio | No perder datos sin avisar |
-| 17-dic | from_dict mantiene su validación | Solo ella detecta claves que faltan o sobran |
-| 17-dic | Guardado atómico; si falla, se limpia el temporal y el error sube | La CLI decide qué mostrar |
-| 17-dic | eliminar_producto: devuelve el eliminado, ValueError si no existe, elimina por identidad; confirmación en la CLI | Separar lógica e interfaz |
-| 17-dic | productos_bajo_stock: umbral por defecto 3, <= | Decisión de negocio del autor |
-| 17-dic | valor_total_inventario: sum sin redondear; la CLI formatea | float ya limita; Decimal en el Roadmap |
-| 18-dic | Registro de movimientos fuera de v0.1 | Requiere modelo, formato y cálculo nuevos; varios días |
-| 18-dic | validar_lista_productos en producto.py | Lo importan gestion e inventario_json sin import circular |
-| 18-dic | CLI con argparse y subcomandos: list, search, add, stock, delete, filter, low-stock, total-value | Uno por función de gestion.py |
-| 18-dic | v0.1: CLI, mensajes de error y README en inglés; código interno en español | Coherencia de cara al usuario sin arriesgar la publicación |
-| 18-dic | Fichero por defecto inventario.json; opción --file | Tests siempre con tmp_path |
-| 18-dic | delete pide confirmación; --yes para saltarla | Evitar errores humanos; permite scripts y tests |
-| 18-dic | Fichero inexistente: list muestra vacío con aviso; add lo crea. JSON corrupto: siempre error | No sobrescribir datos recuperables |
-| 18-dic | La CLI captura los errores, muestra un mensaje y sale con código 1 | Legible para el usuario, estándar para scripts |
+| Dec 16 | Validate in `__init__` and at the boundaries; properties deferred to v0.2 | Prevents invalid products from being created without rewriting the tests that mutate attributes |
+| Dec 17 | Generic `normalizar_texto` in validaciones.py, collapsing internal whitespace | One definition of "the same text"; base module with no dependencies |
+| Dec 17 | Duplicates raise ValueError instead of being silently removed | Never lose data without warning |
+| Dec 17 | `from_dict` keeps its own validation | Only it can detect missing or extra keys |
+| Dec 17 | Atomic saving; on failure the temporary file is removed and the error propagates | The CLI decides what to show |
+| Dec 17 | `eliminar_producto` returns the removed product, raises ValueError if missing and removes by identity; confirmation belongs to the CLI | Separate logic from interface |
+| Dec 17 | `productos_bajo_stock`: default threshold 3, inclusive (<=) | Business decision by the author |
+| Dec 17 | `valor_total_inventario` sums without rounding; the CLI formats the result | float is already limited; Decimal is on the roadmap |
+| Dec 18 | Stock movements log excluded from v0.1 | Needs a new model, data format and calculation; several days of work |
+| Dec 18 | `validar_lista_productos` lives in producto.py | Imported by gestion and inventario_json without circular imports |
+| Dec 18 | CLI with argparse subcommands: list, search, add, stock, delete, filter, low-stock, total-value | One command per function in gestion.py |
+| Dec 18 | v0.1: CLI, error messages and README in English; internal code still in Spanish | Consistent user-facing language without risking the release |
+| Dec 18 | Default file inventario.json; `--file` option | Tests always use tmp_path |
+| Dec 18 | `delete` asks for confirmation; `--yes` skips it | Prevents human error; allows scripts and tests |
+| Dec 18 | Missing file: `list` shows an empty inventory with a warning; `add` creates it. Corrupted JSON is always an error | Never overwrite recoverable data |
+| Dec 18 | The CLI catches errors, shows a message and exits with code 1 | Readable for users, standard for scripts |
+| Dec 19 | New code (main.py, its tests and docstrings) written in English | Avoid translating it again in v0.2 |
+| Dec 19 | Shared `--file` option through a parent parser | Declared once for all eight commands |
+| Dec 19 | One `run_<command>` function per command; `main` only dispatches | Readable and testable; errors handled in one place |
+| Dec 19 | `load_products` helper; `add` loads without the missing-file warning | Avoid repeating the loading block; creating the file is normal for `add` |
+| Dec 19 | The CLI formats products itself instead of using `__str__` | Output in English; display is the interface's job |
+| Dec 19 | `search` and `stock` on a missing product raise an error (exit code 1) | Consistent with the rest of the error handling |
+| Dec 19 | Cancelling `delete` returns exit code 0 | The user chose not to delete; it is not a failure |
+| Dec 19 | `inventario.json` added to .gitignore | Local data must not be published |
+| Dec 20 | Roadmap: SQLite (v0.2), FastAPI (v0.3), frontend (v0.4); JSON kept for import/export | Full backend project without discarding existing work |
+| Dec 20 | MIT License | Standard permissive license for a portfolio project |
+| Dec 20 | CI with GitHub Actions on Python 3.10–3.14 | Verifies the documented minimum Python version |
+| Dec 20 | v0.1.0 released | Sprint goal met |
 
 ## Roadmap
-### v0.2 — Modelo más robusto
-- Traducir el código interno al inglés (nombres, módulos, docstrings, tests)
-- property con setters o dataclasses
-- Precios con Decimal o en céntimos
-- Evitar la doble validación en from_dict
-- Tildes con unicodedata en normalizar_texto
-- Excepción propia ProductoNoEncontrado
-- Umbral mínimo de stock configurable por producto
-- Fusión de stock al agregar un producto existente
-- Papelera para recuperar productos eliminados
+### v0.2 — SQLite and a more robust model (1.5–2 weeks)
+- SQLite storage (sqlite3 module), one query per operation
+- Unique product names enforced with a UNIQUE constraint; atomic changes with transactions
+- JSON kept for import/export: new `import` and `export` commands
+- Migration of the existing JSON inventory
+- Translate internal code to English (names, modules, docstrings, tests)
+- Properties with setters or dataclasses; Decimal or integer cents for prices
+- Avoid double validation in `from_dict`
+- Custom ProductNotFound exception; accent-insensitive matching with unicodedata
+- Recycle bin to restore deleted products
+- Error messages without "index 0" when validating a single product
 
-### v0.3 — Movimientos
-- Registro de compras y ventas (producto, cantidad, fecha)
-- Punto de reorden calculado a partir del historial
-- Migración del formato JSON
+### v0.3 — REST API with FastAPI (1.5–2 weeks)
+- Endpoints for every inventory operation
+- Request validation and consistent error responses
+- Tests with FastAPI's test client
 
-### Más adelante
-- Temporales con nombre único (tempfile); copia de seguridad .bak
-- Interfaz gráfica o web
+### v0.4 — Web frontend (1–2 weeks)
+- Web page that uses the API (HTML, CSS and JavaScript)
+
+### Later
+- Per-product minimum stock; stock movements log and reorder point
+- Merge stock when adding an existing product
+- `--dry-run` option for commands that modify the inventory
+- Unique temporary file names (tempfile); .bak backup copies
+
+## Next projects
+- Network monitor (sockets, DNS, ICMP, history and alerts): after v0.3
+- Sales analysis (Pandas, SQL and data visualization)
