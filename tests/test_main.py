@@ -214,3 +214,13 @@ def test_changing_a_missing_product_is_an_error(capsys, route, command):
 
     assert code == 1
     assert "not found" in output.err
+
+def test_low_stock_empty_message_says_at_or_below(capsys, route):
+    main(["add", "Monitor", "200", "4", "Screens", "--file", str(route)])
+    capsys.readouterr()
+
+    code = main(["low-stock", "--file", str(route)])
+    output = capsys.readouterr()
+
+    assert code == 0
+    assert "at or below" in output.out

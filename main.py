@@ -65,7 +65,7 @@ def run_low_stock(args):
     products = load_products(args.file)
     low_stock = productos_bajo_stock(products, args.threshold)
     if not low_stock:
-        print("There are no products with stock below the threshold in the inventory")
+        print("There are no products with stock at or below the threshold in the inventory")
     else:
         for product in low_stock:
             print(format_product(product))
