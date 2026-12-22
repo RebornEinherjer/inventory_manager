@@ -55,7 +55,13 @@ def test_validar_atributos_producto_desde_diccionario():
 
 def test_str_producto(raton):
 
-    assert str(raton) == "Producto Raton de la categoria electronica: Precio: 180. Hay en stock: 10"
+    assert str(raton) == "Product Raton of electronica category: Price: 180. In Stock: 10"
 
 def test_repr_producto(raton):
-     assert repr(raton) == "Producto(nombre='Raton', precio=180, stock=10, categoria='electronica')"
+     assert repr(raton) == "Product(nombre='Raton', precio=180, stock=10, categoria='electronica')"
+
+
+def test_repr_can_rebuild_product(raton):
+    rebuilt = eval(repr(raton))
+
+    assert rebuilt.to_dict() == raton.to_dict()

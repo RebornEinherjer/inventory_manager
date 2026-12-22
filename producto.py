@@ -40,7 +40,7 @@ class Product:
             str: Formal string with the product attributes, using repr().
         """
 
-        return (f"Producto(nombre={self.nombre!r}, "
+        return (f"Product(nombre={self.nombre!r}, "
                 f"precio={self.precio!r}, "
                 f"stock={self.stock!r}, "
                 f"categoria={self.categoria!r})")
@@ -51,7 +51,7 @@ class Product:
         Returns:
             str: Description of the product, intended for the user.
         """
-        return f"Producto {self.nombre} de la categoria {self.categoria}: Precio: {self.precio}. Hay en stock: {self.stock}"
+        return f"Product {self.nombre} of {self.categoria} category: Price: {self.precio}. In Stock: {self.stock}"
 
     def to_dict(self):
         """Convert the product to a dictionary.
