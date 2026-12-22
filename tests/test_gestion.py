@@ -92,7 +92,7 @@ def test_rechazar_objeto_modificado_invalido(lista_productos, producto_valido):
     added to the inventory.
     """
     longitud_inicial = len(lista_productos)
-    producto_valido.precio = -100
+    producto_valido.price = -100
 
     with pytest.raises(ValueError):
         add_product(lista_productos, producto_valido)
@@ -141,7 +141,7 @@ def test_añadir_no_modifica_por_fallo_validacion(
     """Check that invalid names are rejected and the inventory is not
     modified when validation fails.
     """
-    producto_valido.nombre = valor
+    producto_valido.name = valor
     copia = lista_productos[:]
 
     with pytest.raises(error):
@@ -272,7 +272,7 @@ def test_filtrar_devuelve_todas_las_coincidencias(lista_productos):
     lista_validada = []
 
     for item in lista_productos:
-        if item.categoria.strip().lower() == "tecnologia":
+        if item.category.strip().lower() == "tecnologia":
             lista_validada.append(item)
 
     assert contenido == lista_validada
@@ -291,7 +291,7 @@ def test_buscar_producto_modifica_original(lista_productos, producto_aleatorio_l
     """Check that find_product() returns the original instance and that
     modifying it affects the inventory.
     """
-    producto = find_product(lista_productos,producto_aleatorio_lista.nombre)
+    producto = find_product(lista_productos,producto_aleatorio_lista.name)
     assert producto is producto_aleatorio_lista
     producto.stock = 15
     assert any(objeto is producto and objeto.stock == 15 for objeto in lista_productos)
@@ -304,7 +304,7 @@ def test_buscar_producto_inexistente(lista_productos):
 
 def test_buscar_rechaza_primer_argumento_invalido(producto_aleatorio_lista):
     with pytest.raises(TypeError):
-        find_product("no soy una lista", producto_aleatorio_lista.nombre)
+        find_product("no soy una lista", producto_aleatorio_lista.name)
 
 @pytest.mark.parametrize("valor, error", [(123, TypeError), ("", ValueError), ("  ", ValueError), (True, TypeError)])
 def test_buscar_rechaza_nombres_invalidos(valor, error, lista_productos):
@@ -312,8 +312,8 @@ def test_buscar_rechaza_nombres_invalidos(valor, error, lista_productos):
         find_product(lista_productos, valor)
 
 def test_buscar_nombre_normalizar(lista_productos, producto_existente):
-    item = find_product(lista_productos, producto_existente.nombre)
-    coincidencias = [producto for producto in lista_productos if producto.nombre.strip().lower() == "teclado corsair"]
+    item = find_product(lista_productos, producto_existente.name)
+    coincidencias = [producto for producto in lista_productos if producto.name.strip().lower() == "teclado corsair"]
     assert len(coincidencias) == 1
     assert item is coincidencias[0]
 
@@ -321,7 +321,7 @@ def test_buscar_nombre_normalizar(lista_productos, producto_existente):
 Product("Teclado Corsair", 250, 10, "Tecnologia"), 1]])
 def test_buscar_rechaza_lista_con_invalidos(lista, producto_valido):
     with pytest.raises(TypeError):
-        find_product(lista, producto_valido.nombre)
+        find_product(lista, producto_valido.name)
 
 
 def test_buscar_lista_vacia():

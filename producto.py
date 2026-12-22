@@ -24,10 +24,10 @@ class Product:
         """
         data = {"nombre": nombre, "precio": precio, "stock": stock, "categoria": categoria}
         validate_products([data])
-        self.nombre = nombre
-        self.precio = precio
+        self.name = nombre
+        self.price = precio
         self.stock = stock
-        self.categoria = categoria
+        self.category = categoria
 
 
     def __repr__(self):
@@ -40,10 +40,10 @@ class Product:
             str: Formal string with the product attributes, using repr().
         """
 
-        return (f"Product(nombre={self.nombre!r}, "
-                f"precio={self.precio!r}, "
+        return (f"Product(nombre={self.name!r}, "
+                f"precio={self.price!r}, "
                 f"stock={self.stock!r}, "
-                f"categoria={self.categoria!r})")
+                f"categoria={self.category!r})")
 
     def __str__(self):
         """Return a readable representation of the product.
@@ -51,7 +51,7 @@ class Product:
         Returns:
             str: Description of the product, intended for the user.
         """
-        return f"Product {self.nombre} of {self.categoria} category: Price: {self.precio}. In Stock: {self.stock}"
+        return f"Product {self.name} of {self.category} category: Price: {self.price}. In Stock: {self.stock}"
 
     def to_dict(self):
         """Convert the product to a dictionary.
@@ -59,7 +59,7 @@ class Product:
         Returns:
             dict: Dictionary with the product attributes.
         """
-        return {"nombre": self.nombre, "precio": self.precio, "stock": self.stock, "categoria": self.categoria}
+        return {"nombre": self.name, "precio": self.price, "stock": self.stock, "categoria": self.category}
 
     @classmethod
     def from_dict(cls, data):

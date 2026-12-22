@@ -16,7 +16,7 @@ from producto import Product
 
 
 def format_product(product):
-    return f"{product.nombre} | {product.categoria} | price: {product.precio:.2f} | stock: {product.stock}"
+    return f"{product.name} | {product.category} | price: {product.price:.2f} | stock: {product.stock}"
 
 
 def load_products(path, warn=True):

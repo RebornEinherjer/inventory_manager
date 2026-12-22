@@ -47,10 +47,10 @@ def test_from_dict_claves_faltantes(diccionario):
 
 def test_validar_atributos_producto_desde_diccionario():
     item = Product.from_dict(diccionario)
-    assert item.nombre == "Raton"
-    assert item.precio == 180
+    assert item.name == "Raton"
+    assert item.price == 180
     assert item.stock == 10
-    assert item.categoria =="electronica"
+    assert item.category =="electronica"
 
 
 def test_str_producto(raton):

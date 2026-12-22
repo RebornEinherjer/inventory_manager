@@ -27,7 +27,7 @@ def find_product(products, name):
     if name == "":
         raise ValueError("Product name cannot be empty")
     for product in products:
-        if normalize_text(product.nombre) == name:
+        if normalize_text(product.name) == name:
             return product
 
 
@@ -84,7 +84,7 @@ def filter_by_category(products, category):
         raise ValueError("Category cannot be empty")
     validate_product_list(products)
     for item in products:
-        if normalize_text(item.categoria) == category:
+        if normalize_text(item.category) == category:
             filtered_products.append(item)    
     return filtered_products
 
@@ -113,10 +113,10 @@ def add_product(products, product):
 
     validate_product_list(products)
     validate_products([product.to_dict()])
-    item = find_product(products, product.nombre)
+    item = find_product(products, product.name)
 
     if item is not None:
-        raise ValueError(f"A product named {item.nombre!r} already exists")
+        raise ValueError(f"A product named {item.name!r} already exists")
     products.append(product)
 
 def delete_product(products, name):
@@ -199,5 +199,5 @@ def calculate_total_value(products):
         TypeError: If products is not a list of Product.
     """
     validate_product_list(products)
-    return sum(product.precio * product.stock for product in products)
+    return sum(product.price * product.stock for product in products)
     
