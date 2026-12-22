@@ -9,16 +9,16 @@ def route(tmp_path):
 
 
 def test_add_then_list_shows_product(route, capsys):
-    # 1. Ejecutar "add", como si lo escribieras en la terminal
+    # 1. Run "add", as if typed in the terminal
     code = main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
 
-    # 2. Comprobar el código de salida y lo que se imprimió
+    # 2. Check the exit code and what was printed
     salida = capsys.readouterr()
     assert code == 0
     assert "Added:" in salida.out
     assert salida.err == ""
 
-    # 3. Ejecutar "list" sobre el mismo fichero
+    # 3. Run "list" on the same file
     code = main(["list", "--file", str(route)])
 
     salida = capsys.readouterr()
@@ -55,22 +55,22 @@ def test_search_unexistent_product(capsys, route):
     assert "not found" in output.err
 
 def test_delete_cancelled_keeps_product(route, capsys, monkeypatch):
-    # Preparación: crear un producto con la propia CLI
+    # Setup: create a product with the CLI itself
     main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
-    capsys.readouterr()                      # vaciar lo que imprimió "add"
+    capsys.readouterr()                      # discard what "add" printed
 
-    # Sustituir input: cuando delete pregunte, "el usuario" responde "n"
+    # Replace input: when delete asks, "the user" answers "n"
     monkeypatch.setattr("builtins.input", lambda prompt: "n")
 
-    # Acción
+    # Action
     code = main(["delete", "raton logitech", "--file", str(route)])
     output = capsys.readouterr()
 
-    # Comprobaciones
+    # Checks
     assert code == 0
     assert "Cancelled." in output.out
 
-    # El producto debe seguir en el inventario
+    # The product must still be in the inventory
     main(["list", "--file", str(route)])
     output = capsys.readouterr()
     assert "Raton Logitech" in output.out

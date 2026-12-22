@@ -1,65 +1,65 @@
 import math
 
-def normalize_text(texto):
-    if not isinstance(texto, str):
-        raise TypeError(f"Text to normalize must be a string, got {type(texto).__name__}")
-    return " ".join(texto.lower().split())
+def normalize_text(text):
+    if not isinstance(text, str):
+        raise TypeError(f"Text to normalize must be a string, got {type(text).__name__}")
+    return " ".join(text.lower().split())
 
 
-def validate_products(datos):
-    admitidos = {"nombre", "precio", "stock", "categoria"}
+def validate_products(data):
+    allowed = {"nombre", "precio", "stock", "categoria"}
 
-    if not isinstance(datos, list):
+    if not isinstance(data, list):
         raise TypeError("Product data must be a list")
 
-    vistos = set()
-    for indice, elemento in enumerate(datos):
+    seen = set()
+    for index, item in enumerate(data):
 
-        if not isinstance(elemento, dict):
+        if not isinstance(item, dict):
             raise TypeError("Each item in the list must be a dictionary")
 
-        invalidos = elemento.keys() - admitidos
-        if invalidos:
-            raise ValueError(f"Unknown field(s) {invalidos} at index {indice}")
+        unknown = item.keys() - allowed
+        if unknown:
+            raise ValueError(f"Unknown field(s) {unknown} at index {index}")
 
-        faltantes = admitidos - elemento.keys()
-        if faltantes:
-            raise ValueError(f"Missing required field(s) {faltantes} at index {indice}")
+        missing = allowed - item.keys()
+        if missing:
+            raise ValueError(f"Missing required field(s) {missing} at index {index}")
 
-        # Nombre
-        if not isinstance(elemento["nombre"], str):
-            raise TypeError(f"Name at index {indice} must be a string")
+        # Name
+        if not isinstance(item["nombre"], str):
+            raise TypeError(f"Name at index {index} must be a string")
 
-        if elemento["nombre"].strip() == "":
-            raise ValueError(f"Name at index {indice} cannot be empty")
+        if item["nombre"].strip() == "":
+            raise ValueError(f"Name at index {index} cannot be empty")
 
-        # Precio
-        if not isinstance(elemento["precio"], (float, int)) or isinstance(elemento["precio"], bool):
-            raise TypeError(f"Price at index {indice} must be a number")
+        # Price
+        if not isinstance(item["precio"], (float, int)) or isinstance(item["precio"], bool):
+            raise TypeError(f"Price at index {index} must be a number")
         
-        if not math.isfinite(elemento["precio"]):
-            raise ValueError(f"Price at index {indice} must be a finite number")
+        if not math.isfinite(item["precio"]):
+            raise ValueError(f"Price at index {index} must be a finite number")
 
-        if elemento["precio"] <= 0:
-            raise ValueError(f"Price at index {indice} must be greater than 0")
+        if item["precio"] <= 0:
+            raise ValueError(f"Price at index {index} must be greater than 0")
 
         # Stock
-        if not isinstance(elemento["stock"], int) or isinstance(elemento["stock"], bool):
-            raise TypeError(f"Stock at index {indice} must be an integer")
+        if not isinstance(item["stock"], int) or isinstance(item["stock"], bool):
+            raise TypeError(f"Stock at index {index} must be an integer")
 
-        if elemento["stock"] < 0:
-            raise ValueError(f"Stock at index {indice} must be 0 or greater")
+        if item["stock"] < 0:
+            raise ValueError(f"Stock at index {index} must be 0 or greater")
 
-        # Categoria
-        if not isinstance(elemento["categoria"], str):
-            raise TypeError(f"Category at index {indice} must be a string")
+        # Category
+        if not isinstance(item["categoria"], str):
+            raise TypeError(f"Category at index {index} must be a string")
 
-        if elemento["categoria"].strip() == "":
-            raise ValueError(f"Category at index {indice} cannot be empty")
+        if item["categoria"].strip() == "":
+            raise ValueError(f"Category at index {index} cannot be empty")
 
-        nombre_normalizado = normalize_text(elemento["nombre"])
-        if nombre_normalizado in vistos:
-            raise ValueError(f"Duplicate product {elemento['nombre']!r} at index {indice}")
-        vistos.add(nombre_normalizado)
+        normalized_name = normalize_text(item["nombre"])
+        if normalized_name in seen:
+            raise ValueError(f"Duplicate product {item['nombre']!r} at index {index}")
+        seen.add(normalized_name)
 
     return True

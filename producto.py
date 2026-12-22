@@ -1,26 +1,29 @@
 from validaciones import validate_products
 
-def validate_product_list(productos):
-    if not isinstance(productos, list):
-            raise TypeError("products must be a list of Producto instances")
-    for indice, item in enumerate(productos):
+def validate_product_list(products):
+    if not isinstance(products, list):
+        raise TypeError("products must be a list of Product instances")
+    for index, item in enumerate(products):
         if not isinstance(item, Product):
-            raise TypeError(f"Item at index {indice} is not a Producto instance")
+            raise TypeError(f"Item at index {index} is not a Product instance")
 
 class Product:
-    """Representa un producto con nombre, precio, stock y categoría."""
+    """Represents a product with a name, price, stock and category."""
     def __init__(self, nombre, precio, stock, categoria):
-        """
-        Inicializa un nuevo producto.
+        """Create a new product, validating its data.
 
-        Parámetros:
-            nombre (str): Nombre del producto.
-            precio (float): Precio unitario del producto.
-            stock (int): Cantidad disponible en inventario.
-            categoria (str): Categoría a la que pertenece el producto.
+        Args:
+            nombre (str): Product name.
+            precio (float): Unit price.
+            stock (int): Quantity available in the inventory.
+            categoria (str): Category the product belongs to.
+
+        Raises:
+            TypeError: If any value has the wrong type.
+            ValueError: If any value is not allowed (e.g. empty name, negative stock).
         """
-        diccionario = {"nombre": nombre, "precio": precio, "stock": stock, "categoria": categoria}
-        validate_products([diccionario])
+        data = {"nombre": nombre, "precio": precio, "stock": stock, "categoria": categoria}
+        validate_products([data])
         self.nombre = nombre
         self.precio = precio
         self.stock = stock
@@ -28,16 +31,14 @@ class Product:
 
 
     def __repr__(self):
+        """Return an unambiguous representation of the product.
+
+        Intended for developers and debugging: it shows the internal values
+        and, ideally, can be used to rebuild the instance.
+
+        Returns:
+            str: Formal string with the product attributes, using repr().
         """
-    Devuelve una representación detallada y no ambigua del objeto.
-
-    Esta representación está pensada para desarrolladores y depuración,
-    mostrando los valores internos del producto de forma precisa. Idealmente,
-    permite reconstruir la instancia a partir de la cadena resultante.
-
-    Returns:
-        str: Cadena formal con los atributos del producto usando repr().
-    """
 
         return (f"Producto(nombre={self.nombre!r}, "
                 f"precio={self.precio!r}, "
@@ -45,37 +46,38 @@ class Product:
                 f"categoria={self.categoria!r})")
 
     def __str__(self):
-        """
-        Devuelve una representación legible del producto.
+        """Return a readable representation of the product.
 
         Returns:
-            str: Cadena descriptiva del producto, pensada para el usuario.
+            str: Description of the product, intended for the user.
         """
         return f"Producto {self.nombre} de la categoria {self.categoria}: Precio: {self.precio}. Hay en stock: {self.stock}"
 
     def to_dict(self):
-        """
-        Convierte el producto en un diccionario.
+        """Convert the product to a dictionary.
 
         Returns:
-            dict: Diccionario con los atributos del producto.
+            dict: Dictionary with the product attributes.
         """
         return {"nombre": self.nombre, "precio": self.precio, "stock": self.stock, "categoria": self.categoria}
 
     @classmethod
-    def from_dict(cls, diccionario):
-        """
-        Crea un producto a partir de un diccionario.
+    def from_dict(cls, data):
+        """Create a product from a dictionary.
 
-        Parámetros:
-            diccionario (dict): Diccionario con las claves 'nombre',
-                                'precio', 'stock' y 'categoria'.
+        Args:
+            data (dict): Dictionary with the keys 'nombre', 'precio',
+                'stock' and 'categoria'.
 
         Returns:
-            Producto: Una nueva instancia creada con los valores del diccionario.
+            Product: A new instance with the values of the dictionary.
+
+        Raises:
+            TypeError: If data is not a dictionary or a value has the wrong type.
+            ValueError: If keys are missing or unknown, or a value is not allowed.
         """
-        if not isinstance(diccionario, dict):
+        if not isinstance(data, dict):
             raise TypeError("Product data must be a dictionary")
 
-        validate_products([diccionario])
-        return cls(diccionario["nombre"], diccionario["precio"], diccionario["stock"], diccionario["categoria"])
+        validate_products([data])
+        return cls(data["nombre"], data["precio"], data["stock"], data["categoria"])

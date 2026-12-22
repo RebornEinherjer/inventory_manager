@@ -9,9 +9,8 @@ from producto import Product
 
 @pytest.fixture
 def lista_productos():
-    """
-    Crea una lista de cuatro productos para reutilizar en las pruebas.
-    Cada ejecución recibe una lista nueva con instancias independientes.
+    """Create a list of four products to reuse in the tests.
+    Each test receives a new list with independent instances.
     """
     return [
         Product("Raton Logitech", 180, 5, "Tecnologia"),
@@ -23,39 +22,31 @@ def lista_productos():
 
 @pytest.fixture
 def producto_valido():
-    """
-    Crea un producto válido que puede utilizarse en las pruebas
-    de inserción y actualización.
-    """
+    """Create a valid product for the add and update tests."""
     return Product("Teclado Keychron", 100, 5, "tecnologia")
 
 
 @pytest.fixture
 def producto_existente():
-    """
-    Crea un producto cuyo nombre coincide con uno del inventario,
-    aunque presenta diferencias de mayúsculas y espacios.
-    Se utiliza para probar la detección de duplicados.
+    """Create a product whose name matches one in the inventory, except for
+    case and whitespace. Used to test duplicate detection.
     """
     return Product(" TeClado CorSAiR  ", 250, 10, "Tecnología")
 
 
 @pytest.fixture
 def producto_aleatorio_lista(lista_productos):
-    """
-    Selecciona y devuelve una instancia aleatoria de la lista.
-    Permite comprobar que las funciones trabajan con referencias
-    a los objetos originales.
+    """Pick and return a random instance from the list. Used to check that
+    the functions work with references to the original objects.
     """
     return random.choice(lista_productos)
 
 
-# PRUEBAS DE AGREGAR_PRODUCTO()
+# ADD_PRODUCT() TESTS
 
 def test_añadir_modifica_lista(producto_valido, lista_productos):
-    """
-    Comprueba que agregar_producto() incorpora un producto válido
-    y que conserva exactamente la instancia recibida.
+    """Check that add_product() adds a valid product and keeps the exact
+    instance it received.
     """
     longitud_inicial = len(lista_productos)
 
@@ -66,9 +57,8 @@ def test_añadir_modifica_lista(producto_valido, lista_productos):
 
 
 def test_añadir_producto_existente(producto_existente, lista_productos):
-    """
-    Comprueba que no se permita añadir un producto cuyo nombre
-    ya existe en el inventario, aunque cambien mayúsculas y espacios.
+    """Check that a product whose name already exists cannot be added, even
+    if case and whitespace differ.
     """
     longitud_inicial = len(lista_productos)
 
@@ -79,9 +69,8 @@ def test_añadir_producto_existente(producto_existente, lista_productos):
 
 
 def test_añadir_producto_invalido(lista_productos):
-    """
-    Comprueba que se rechace un objeto que no sea una instancia
-    de Producto y que el inventario permanezca intacto.
+    """Check that an object that is not a Product is rejected and the
+    inventory stays unchanged.
     """
     copia = lista_productos[:]
     producto = "Soy un producto"
@@ -93,18 +82,14 @@ def test_añadir_producto_invalido(lista_productos):
 
 
 def test_añadir_contenedor_invalido(producto_valido):
-    """
-    Comprueba que agregar_producto() rechace un contenedor
-    que no sea una lista.
-    """
+    """Check that add_product() rejects a container that is not a list."""
     with pytest.raises(TypeError):
         add_product("Esto no es una lista", producto_valido)
 
 
 def test_rechazar_objeto_modificado_invalido(lista_productos, producto_valido):
-    """
-    Comprueba que un producto cuyos atributos dejan de ser válidos
-    no pueda incorporarse al inventario.
+    """Check that a product whose attributes are no longer valid cannot be
+    added to the inventory.
     """
     longitud_inicial = len(lista_productos)
     producto_valido.precio = -100
@@ -117,9 +102,8 @@ def test_rechazar_objeto_modificado_invalido(lista_productos, producto_valido):
 
 
 def test_añadir_elemento_invalido(lista_productos, producto_valido):
-    """
-    Comprueba que se rechace una lista que contiene elementos
-    que no son instancias de Producto y que no se modifique.
+    """Check that a list containing items that are not Product instances is
+    rejected and not modified.
     """
     lista_productos.append("hola")
     copia = lista_productos[:]
@@ -134,10 +118,7 @@ def test_añadir_elemento_invalido(lista_productos, producto_valido):
 
 
 def test_añadir_a_lista_vacia(producto_valido):
-    """
-    Comprueba que se pueda añadir correctamente un producto
-    a un inventario vacío.
-    """
+    """Check that a product can be added to an empty inventory."""
     lista = []
 
     add_product(lista, producto_valido)
@@ -157,9 +138,8 @@ def test_añadir_a_lista_vacia(producto_valido):
 def test_añadir_no_modifica_por_fallo_validacion(
     lista_productos, producto_valido, valor, error
 ):
-    """
-    Comprueba que los nombres inválidos sean rechazados
-    y que el inventario no se modifique cuando falla la validación.
+    """Check that invalid names are rejected and the inventory is not
+    modified when validation fails.
     """
     producto_valido.nombre = valor
     copia = lista_productos[:]
@@ -172,13 +152,12 @@ def test_añadir_no_modifica_por_fallo_validacion(
 
     assert len(lista_productos) == len(copia)
 
-# PRUEBAS DE ACTUALIZAR_STOCK()
+# UPDATE_STOCK() TESTS
 
 @pytest.mark.parametrize("valor", [3, -2])
 def test_actualizar_stock(producto_valido, valor):
-    """
-    Comprueba que el stock se incremente o reduzca correctamente
-    cuando se recibe una cantidad entera válida.
+    """Check that the stock increases or decreases correctly with a valid
+    integer quantity.
     """
     stock_inicial = producto_valido.stock
 
@@ -188,18 +167,15 @@ def test_actualizar_stock(producto_valido, valor):
 
 
 def test_actualizar_stock_0(producto_valido):
-    """
-    Comprueba que se permita reducir el stock exactamente a cero.
-    """
+    """Check that the stock can be reduced to exactly zero."""
     update_stock(producto_valido, -producto_valido.stock)
 
     assert producto_valido.stock == 0
 
 
 def test_actualizar_stock_negativo(producto_valido):
-    """
-    Comprueba que no se permita dejar el stock por debajo de cero
-    y que el valor original permanezca intacto.
+    """Check that the stock cannot go below zero and the original value is
+    kept.
     """
     stock_inicial = producto_valido.stock
 
@@ -210,19 +186,15 @@ def test_actualizar_stock_negativo(producto_valido):
 
 
 def test_actualizar_stock_tipo_invalido():
-    """
-    Comprueba que actualizar_stock() rechace un objeto
-    que no sea una instancia de Producto.
-    """
+    """Check that update_stock() rejects an object that is not a Product."""
     with pytest.raises(TypeError):
         update_stock("algo", 2)
 
 
 @pytest.mark.parametrize("valor", [2.5, True, False, "hola"])
 def test_actualizar_stock_cantidad_invalida(producto_valido, valor):
-    """
-    Comprueba que se rechacen cantidades que no sean enteros válidos
-    y que el stock no se modifique.
+    """Check that quantities that are not valid integers are rejected and
+    the stock is not modified.
     """
     stock_inicial = producto_valido.stock
 
@@ -231,12 +203,11 @@ def test_actualizar_stock_cantidad_invalida(producto_valido, valor):
 
     assert producto_valido.stock == stock_inicial
 
-# PRUEBAS DE FILTRAR_POR_CATEGORIA()
+# FILTER_BY_CATEGORY() TESTS
 
 def test_filtrar_devuelve_nueva_lista(lista_productos):
-    """
-    Comprueba que filtrar_por_categoria() devuelve una lista nueva
-    y que los productos incluidos son las instancias originales.
+    """Check that filter_by_category() returns a new list containing the
+    original instances.
     """
     nueva_lista = filter_by_category(lista_productos, "tecnologia")
 
@@ -247,9 +218,8 @@ def test_filtrar_devuelve_nueva_lista(lista_productos):
 
 
 def test_modificar_lista_filtrada_modifica_original(lista_productos):
-    """
-    Comprueba que modificar un producto obtenido del filtro
-    también modifica el objeto correspondiente del inventario original.
+    """Check that modifying a product obtained from the filter also modifies
+    the matching object in the original inventory.
     """
     nueva_lista = filter_by_category(lista_productos, "Tecnologia")
     item = nueva_lista[0]
@@ -262,10 +232,7 @@ def test_modificar_lista_filtrada_modifica_original(lista_productos):
 
 
 def test_filtrar_categoria_inexistente(lista_productos):
-    """
-    Comprueba que una categoría sin coincidencias
-    produzca una lista vacía.
-    """
+    """Check that a category with no matches returns an empty list."""
     nueva_lista = filter_by_category(lista_productos, "Jardineria")
 
     assert nueva_lista == []
@@ -279,37 +246,27 @@ def test_filtrar_categoria_inexistente(lista_productos):
         ("  ", ValueError)
     ])
 def test_filtrar_categoria_invalida(lista_productos, valor, excepcion):
-    """
-    Comprueba que se rechacen categorías con tipos incorrectos
-    o valores vacíos.
-    """
+    """Check that categories with the wrong type or empty values are rejected."""
     with pytest.raises(excepcion):
         filter_by_category(lista_productos, valor)
 
 
 def test_filtrar_no_recibe_lista():
-    """
-    Comprueba que la función rechace un contenedor
-    que no sea una lista.
-    """
+    """Check that the function rejects a container that is not a list."""
     with pytest.raises(TypeError):
         filter_by_category("algo", "Tecnologia")
 
 
 def test_filtrar_no_recibe_lista_con_productos():
-    """
-    Comprueba que la función rechace listas que contienen
-    elementos que no son instancias de Producto.
+    """Check that the function rejects lists containing items that are not
+    Product instances.
     """
     with pytest.raises(TypeError):
         filter_by_category([1, 2], "Tecnologia")
 
 
 def test_filtrar_devuelve_todas_las_coincidencias(lista_productos):
-    """
-    Comprueba que el filtro devuelva todos los productos
-    cuya categoría coincide con la solicitada.
-    """
+    """Check that the filter returns every product whose category matches."""
     contenido = filter_by_category(lista_productos, "Tecnologia")
 
     lista_validada = []
@@ -328,12 +285,11 @@ def test_filtra_item_con_2_espacios():
     assert len(lista_filtrada) == 1
     assert lista_filtrada[0] is lista[1]
 
-# PRUEBAS DE BUSCAR_PRODUCTO()
+# FIND_PRODUCT() TESTS
 
 def test_buscar_producto_modifica_original(lista_productos, producto_aleatorio_lista):
-    """
-    Comprueba que buscar_producto() devuelve exactamente
-    la instancia original y que modificarla afecta al inventario.
+    """Check that find_product() returns the original instance and that
+    modifying it affects the inventory.
     """
     producto = find_product(lista_productos,producto_aleatorio_lista.nombre)
     assert producto is producto_aleatorio_lista
@@ -341,10 +297,7 @@ def test_buscar_producto_modifica_original(lista_productos, producto_aleatorio_l
     assert any(objeto is producto and objeto.stock == 15 for objeto in lista_productos)
 
 def test_buscar_producto_inexistente(lista_productos):
-    """
-    Comprueba que buscar_producto() devuelva None
-    cuando no encuentra el nombre solicitado.
-    """
+    """Check that find_product() returns None when the name is not found."""
     producto = find_product(lista_productos, "hola")
 
     assert producto is None
@@ -427,7 +380,7 @@ def test_bajo_stock_retorna_umbral_3(lista_productos):
 def test_bajo_stock_umbral_invalido(lista_productos, valor, error):
     lista_original = lista_productos[:]
     with pytest.raises(error):
-        get_low_stock_products(lista_productos, umbral=valor)
+        get_low_stock_products(lista_productos, threshold=valor)
     assert lista_productos == lista_original
 def test_bajo_stock_recibe_lista_invalida():
     with pytest.raises(TypeError):
@@ -442,7 +395,7 @@ def test_bajo_stock_recibe_lista_invalida():
 ])
 def test_bajo_stock_umbral_personalizado(lista_productos, umbral, posiciones):
     lista_original = lista_productos[:]
-    items = get_low_stock_products(lista_productos, umbral=umbral)
+    items = get_low_stock_products(lista_productos, threshold=umbral)
     lista_esperada = [lista_productos[indice] for indice in posiciones]
     assert lista_productos == lista_original
     assert len(lista_esperada) == len(items)

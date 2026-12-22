@@ -3,203 +3,201 @@ from validaciones import normalize_text, validate_products
 
 LOW_STOCK_THRESHOLD = 3
         
-def find_product(productos, nombre):
-    """Busca un producto en el inventario según su nombre.
+def find_product(products, name):
+    """Find a product in the inventory by name.
 
-    La búsqueda ignora mayúsculas y espacios sobrantes, permitiendo
-    localizar el producto aunque el texto no coincida exactamente con
-    el almacenado. Se devuelve el primer producto cuyo nombre
-    normalizado coincida con el nombre buscado.
+    The search ignores case and extra whitespace, so the text does not need
+    to match the stored name exactly. The first product whose normalized
+    name matches is returned.
 
     Args:
-        productos (list[Producto]): Inventario donde se realiza la búsqueda.
-        nombre (str): Nombre del producto a buscar.
+        products (list[Product]): Inventory to search.
+        name (str): Name of the product to find.
 
     Returns:
-        Producto | None: El producto encontrado, o None si no existe.
+        Product | None: The product found, or None if there is no match.
 
     Raises:
-        TypeError: Si productos no es una lista válida o nombre no es texto.
-        ValueError: Si nombre está vacío tras normalizarlo.
+        TypeError: If products is not a valid list or name is not a string.
+        ValueError: If name is empty after normalizing it.
     """
 
-    validate_product_list(productos)
-    nombre = normalize_text(nombre)
-    if nombre== "":
+    validate_product_list(products)
+    name = normalize_text(name)
+    if name == "":
         raise ValueError("Product name cannot be empty")
-    for producto in productos:
-        if normalize_text(producto.nombre) == nombre:
-            return producto
+    for product in products:
+        if normalize_text(product.nombre) == name:
+            return product
 
 
-def update_stock(producto, cantidad):
-    """Actualiza el stock de un producto sumando una cantidad dada.
+def update_stock(product, quantity):
+    """Update the stock of a product by adding a given quantity.
 
-    La operación puede incrementar o disminuir el stock, siempre que
-    el resultado no sea negativo. Se valida que el producto sea una
-    instancia correcta y que la cantidad sea un entero válido.
+    The operation can increase or decrease the stock, as long as the result
+    is not negative.
 
     Args:
-        producto (Producto): Producto cuyo stock será modificado.
-        cantidad (int): Cantidad a sumar al stock (puede ser negativa).
+        product (Product): Product whose stock will be modified.
+        quantity (int): Quantity to add to the stock (can be negative).
 
     Returns:
-        None: El producto se modifica directamente.
+        None: The product is modified in place.
 
     Raises:
-        TypeError: Si producto no es un Producto o cantidad no es entero.
-        ValueError: Si el stock resultante sería menor que cero.
+        TypeError: If product is not a Product or quantity is not an integer.
+        ValueError: If the resulting stock would be below zero.
     """
-    if not isinstance(producto, Product):
-        raise TypeError("product must be a Producto instance")
-    if not isinstance(cantidad, int) or isinstance(cantidad, bool):
+    if not isinstance(product, Product):
+        raise TypeError("product must be a Product instance")
+    if not isinstance(quantity, int) or isinstance(quantity, bool):
         raise TypeError("Quantity must be an integer")
-    stock_nuevo = producto.stock + cantidad
-    if stock_nuevo < 0:
+    new_stock = product.stock + quantity
+    if new_stock < 0:
         raise ValueError("Stock cannot go below 0")
-    producto.stock = stock_nuevo
+    product.stock = new_stock
     
 
-def filter_by_category(productos, categoria):
-    """Devuelve los productos que pertenecen a una categoría.
+def filter_by_category(products, category):
+    """Return the products that belong to a category.
 
-    La comparación ignora mayúsculas y espacios sobrantes. El resultado es
-    una lista nueva que contiene las mismas instancias del inventario, en
-    el mismo orden; la lista original no se modifica.
+    The comparison ignores case and extra whitespace. The result is a new
+    list with the same instances as the inventory, in the same order; the
+    original list is not modified.
 
     Args:
-        productos (list[Producto]): Inventario del que se filtran productos.
-        categoria (str): Categoría por la que se desea filtrar.
+        products (list[Product]): Inventory to filter.
+        category (str): Category to filter by.
 
     Returns:
-        list[Producto]: Productos de esa categoría; lista vacía si no hay ninguno.
+        list[Product]: Products in that category; an empty list if there are none.
 
     Raises:
-        TypeError: Si productos no es una lista de Producto o categoria no es texto.
-        ValueError: Si categoria está vacía tras normalizarla.
+        TypeError: If products is not a list of Product or category is not a string.
+        ValueError: If category is empty after normalizing it.
     """
-    lista_nueva = []
-    if not isinstance(categoria, str):
+    filtered_products = []
+    if not isinstance(category, str):
         raise TypeError("Category must be a string")
-    categoria = normalize_text(categoria)
-    if categoria == "":
+    category = normalize_text(category)
+    if category == "":
         raise ValueError("Category cannot be empty")
-    validate_product_list(productos)
-    for item in productos:
-        if normalize_text(item.categoria) == categoria:
-            lista_nueva.append(item)    
-    return lista_nueva
+    validate_product_list(products)
+    for item in products:
+        if normalize_text(item.categoria) == category:
+            filtered_products.append(item)    
+    return filtered_products
 
 
-def add_product(productos, producto):
-    """Agrega un producto al inventario si no existe otro con el mismo nombre.
+def add_product(products, product):
+    """Add a product to the inventory if no other product has the same name.
 
-    Se valida que el producto sea una instancia correcta y que cumpla
-    con la estructura requerida. Antes de agregarlo, se verifica que no
-    exista otro producto cuyo nombre normalizado coincida con el nuevo.
-    La lista se modifica directamente.
+    The product is validated first. Then its normalized name is compared
+    with the existing ones to detect duplicates.
 
     Args:
-        productos (list[Producto]): Inventario al que se agregará el producto.
-        producto (Producto): Producto que se desea agregar.
+        products (list[Product]): Inventory the product will be added to.
+        product (Product): Product to add.
 
     Returns:
-        None: El inventario se modifica en el sitio.
+        None: The inventory is modified in place.
 
     Raises:
-        TypeError: Si producto no es una instancia válida de Producto.
-        ValueError: Si ya existe un producto con el mismo nombre.
+        TypeError: If products is not a list of Product, or product is not a
+            Product or contains a value of the wrong type.
+        ValueError: If product contains a value that is not allowed, or a
+            product with the same name already exists.
     """
-    if not isinstance(producto, Product):
-        raise TypeError("product must be a Producto instance")
+    if not isinstance(product, Product):
+        raise TypeError("product must be a Product instance")
 
-    validate_product_list(productos)
-    validate_products([producto.to_dict()])
-    item = find_product(productos, producto.nombre)
+    validate_product_list(products)
+    validate_products([product.to_dict()])
+    item = find_product(products, product.nombre)
 
     if item is not None:
         raise ValueError(f"A product named {item.nombre!r} already exists")
-    productos.append(producto)
+    products.append(product)
 
-def delete_product(productos, nombre):
-    """Elimina un producto del inventario buscándolo por su nombre.
+def delete_product(products, name):
+    """Delete a product from the inventory by name.
 
-    La búsqueda ignora mayúsculas y espacios sobrantes, igual que
-    buscar_producto. La lista se modifica en el sitio, y se elimina
-    exactamente el objeto encontrado (por identidad), no uno equivalente.
+    The search ignores case and extra whitespace, like find_product. The
+    list is modified in place, and the exact object found is removed (by
+    identity), not an equivalent one.
 
     Args:
-        productos (list[Producto]): Inventario del que se elimina el producto.
-        nombre (str): Nombre del producto a eliminar.
+        products (list[Product]): Inventory the product is removed from.
+        name (str): Name of the product to delete.
 
     Returns:
-        Producto: El producto eliminado.
+        Product: The deleted product.
 
     Raises:
-        TypeError: Si productos no es una lista de Producto o nombre no es texto.
-        ValueError: Si nombre está vacío o no existe ningún producto con ese nombre.
+        TypeError: If products is not a list of Product or name is not a string.
+        ValueError: If name is empty or no product has that name.
     """
-    validate_product_list(productos)
-    if not isinstance(nombre, str):
-        raise TypeError(f"Name must be a string, got {type(nombre).__name__}")
-    nombre = normalize_text(nombre)
-    if nombre == "":
+    validate_product_list(products)
+    if not isinstance(name, str):
+        raise TypeError(f"Name must be a string, got {type(name).__name__}")
+    name = normalize_text(name)
+    if name == "":
         raise ValueError("Product name cannot be empty")
-    producto = find_product(productos, nombre)
-    if producto is None:
+    product = find_product(products, name)
+    if product is None:
         raise ValueError("Product not found")
-    indice_eliminar = next(indice for indice, elemento in enumerate(productos) if elemento is producto)
-    del productos[indice_eliminar]
+    index_to_delete = next(index for index, item in enumerate(products) if item is product)
+    del products[index_to_delete]
 
-    return producto
+    return product
 
-def get_low_stock_products(productos, umbral=LOW_STOCK_THRESHOLD):
-    """Devuelve los productos cuyo stock es menor o igual que el umbral.
+def get_low_stock_products(products, threshold=LOW_STOCK_THRESHOLD):
+    """Return the products whose stock is at or below the threshold.
 
-    El umbral es inclusivo: con el valor por defecto (3), un producto con
-    exactamente 3 unidades se considera bajo stock. El resultado es una
-    lista nueva con las mismas instancias del inventario, en el mismo
-    orden; la lista original no se modifica.
+    The threshold is inclusive: with the default value (3), a product with
+    exactly 3 units is considered low on stock. The result is a new list
+    with the same instances as the inventory, in the same order; the
+    original list is not modified.
 
     Args:
-        productos (list[Producto]): Inventario que se evalúa.
-        umbral (int, optional): Unidades máximas para considerar un producto
-            bajo stock. Por defecto, UMBRAL_STOCK_BAJO.
+        products (list[Product]): Inventory to check.
+        threshold (int, optional): Maximum number of units for a product to be
+            considered low on stock. Defaults to LOW_STOCK_THRESHOLD.
 
     Returns:
-        list[Producto]: Productos con stock bajo; lista vacía si no hay ninguno.
+        list[Product]: Products low on stock; an empty list if there are none.
 
     Raises:
-        TypeError: Si productos no es una lista de Producto o umbral no es un entero.
-        ValueError: Si umbral es negativo.
+        TypeError: If products is not a list of Product or threshold is not an integer.
+        ValueError: If threshold is negative.
     """
-    validate_product_list(productos)
+    validate_product_list(products)
         
-    if not isinstance(umbral, int) or isinstance(umbral, bool):
+    if not isinstance(threshold, int) or isinstance(threshold, bool):
         raise TypeError("Threshold must be an integer")
 
-    if umbral < 0:
+    if threshold < 0:
         raise ValueError("Threshold must be 0 or greater")
     
-    lista_bajo_stock = [producto for producto in productos if producto.stock <= umbral]
-    return lista_bajo_stock
+    low_stock_products = [product for product in products if product.stock <= threshold]
+    return low_stock_products
 
-def calculate_total_value(productos):
-    """Calcula el valor total del inventario.
+def calculate_total_value(products):
+    """Calculate the total value of the inventory.
 
-    Suma precio * stock de cada producto. El resultado no se redondea;
-    darle formato es responsabilidad de quien lo muestre. Un inventario
-    vacío vale 0.
+    Adds up price * stock for every product. The result is not rounded;
+    formatting it is the responsibility of whoever displays it. An empty
+    inventory is worth 0.
 
     Args:
-        productos (list[Producto]): Inventario que se valora.
+        products (list[Product]): Inventory to value.
 
     Returns:
-        float | int: Valor total del inventario.
+        float | int: Total value of the inventory.
 
     Raises:
-        TypeError: Si productos no es una lista de Producto.
+        TypeError: If products is not a list of Product.
     """
-    validate_product_list(productos)
-    return sum(producto.precio * producto.stock for producto in productos)
+    validate_product_list(products)
+    return sum(product.precio * product.stock for product in products)
     

@@ -30,7 +30,7 @@ productos_validos = [
 def copia():
     return copy.deepcopy(productos_validos)
 
-# 1. Validación general
+# 1. General validation
 
 def test_validar_todo_correcto(copia):
     assert validate(copia) is True
@@ -41,7 +41,7 @@ def test_validar_rechaza_invalidos(valor):
         validate(valor)
 
 
-# 2. Estructura de los datos
+# 2. Data structure
 
 def test_algun_item_no_es_diccionario(copia):
     copia[1] = ["Teclado", 250, 5, "electronica"]
@@ -69,7 +69,7 @@ def test_falta_un_campo(copia, campo):
         validate(copia)
 
 
-# 3. Validación del nombre
+# 3. Name validation
 
 @pytest.mark.parametrize("valor, excepcion", [
     ("", ValueError),
@@ -83,7 +83,7 @@ def test_nombre_invalido(copia, valor, excepcion):
         validate(copia)
 
 
-# 4. Validación de la categoría
+# 4. Category validation
 
 @pytest.mark.parametrize("valor, excepcion", [
     ("", ValueError),
@@ -97,7 +97,7 @@ def test_categoria_invalida(copia, valor, excepcion):
         validate(copia)
 
 
-# 5. Validación del precio
+# 5. Price validation
 
 @pytest.mark.parametrize("valor, excepcion", [
     ("1", TypeError),
@@ -122,7 +122,7 @@ def test_precio_invalido_casos_limite(copia, precio):
     with pytest.raises(ValueError):
         validate(copia)
 
-# 6. Validación del stock
+# 6. Stock validation
 
 @pytest.mark.parametrize("valor, excepcion", [
     ("", TypeError),
@@ -135,7 +135,7 @@ def test_stock_invalido(copia, valor, excepcion):
     with pytest.raises(excepcion):
         validate(copia)
 
-#7. Normalización de texto
+# 7. Text normalization
 
 @pytest.mark.parametrize("texto, esperado", [("RATON", "raton"), ("  TeClaDO", "teclado"), ("casa", "casa"), (" Perro ", "perro" ),
 ("Raton   Logitech", "raton logitech")])                                         
