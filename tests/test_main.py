@@ -144,3 +144,73 @@ def test_total_value_has_2_decimals(capsys, route):
     assert code == 0
     assert "3300.00" in output.out
 
+
+
+# Safety net before v0.2: these tests only use the CLI, never the storage format
+
+def test_low_stock_includes_exact_threshold(capsys, route):
+    main(["add", "Mouse", "20", "2", "Gamer", "--file", str(route)])
+    main(["add", "Keyboard", "50", "3", "Gamer", "--file", str(route)])
+    main(["add", "Monitor", "200", "4", "Screens", "--file", str(route)])
+    capsys.readouterr()
+
+    code = main(["low-stock", "--file", str(route)])
+    output = capsys.readouterr()
+
+    assert code == 0
+    assert "Mouse" in output.out
+    assert "Keyboard" in output.out
+    assert "Monitor" not in output.out
+
+
+def test_low_stock_uses_custom_threshold(capsys, route):
+    main(["add", "Mouse", "20", "2", "Gamer", "--file", str(route)])
+    main(["add", "Keyboard", "50", "3", "Gamer", "--file", str(route)])
+    capsys.readouterr()
+
+    code = main(["low-stock", "--threshold", "2", "--file", str(route)])
+    output = capsys.readouterr()
+
+    assert code == 0
+    assert "Mouse" in output.out
+    assert "Keyboard" not in output.out
+
+
+def test_filter_shows_only_matching_category(capsys, route):
+    main(["add", "Mouse", "20", "2", "Gamer", "--file", str(route)])
+    main(["add", "Monitor", "200", "4", "Screens", "--file", str(route)])
+    capsys.readouterr()
+
+    code = main(["filter", " GAMER ", "--file", str(route)])
+    output = capsys.readouterr()
+
+    assert code == 0
+    assert "Mouse" in output.out
+    assert "Monitor" not in output.out
+
+
+def test_search_shows_only_the_product_found(capsys, route):
+    main(["add", "Gaming Mouse", "20", "2", "Gamer", "--file", str(route)])
+    main(["add", "Monitor", "200", "4", "Screens", "--file", str(route)])
+    capsys.readouterr()
+
+    code = main(["search", "gaming  MOUSE", "--file", str(route)])
+    output = capsys.readouterr()
+
+    assert code == 0
+    assert output.out == "Gaming Mouse | Gamer | price: 20.00 | stock: 2\n"
+
+
+@pytest.mark.parametrize("command", [
+    ["stock", "Keyboard", "5"],
+    ["delete", "Keyboard", "--yes"],
+])
+def test_changing_a_missing_product_is_an_error(capsys, route, command):
+    main(["add", "Mouse", "20", "2", "Gamer", "--file", str(route)])
+    capsys.readouterr()
+
+    code = main([*command, "--file", str(route)])
+    output = capsys.readouterr()
+
+    assert code == 1
+    assert "not found" in output.err
