@@ -94,7 +94,7 @@ Run `python main.py --help` or `python main.py <command> --help` for all options
 python -m pytest
 ```
 
-The suite contains 149 tests covering the domain model, validation, inventory operations, JSON persistence (including simulated write failures), an end-to-end integration flow and the CLI.
+The suite contains 156 tests covering the domain model, validation, inventory operations, JSON persistence (including simulated write failures), an end-to-end integration flow and the CLI.
 
 ## Project structure
 
