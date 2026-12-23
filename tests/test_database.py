@@ -1,6 +1,7 @@
 import pytest
 import sqlite3
-from database import create_tables, price_to_cents
+from database import create_tables, price_to_cents, insert_product
+from product import Product
 
 @pytest.fixture
 def connection():
@@ -38,3 +39,7 @@ def test_price_to_cents(value, expected):
     cents = price_to_cents(value)
     assert cents == expected
     
+def test_insert_product(connection):
+    insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
+    rows = connection.execute("SELECT name, name_key, price_cents, stock, category FROM products").fetchall()
+    assert rows == [("Raton Logitech", "raton logitech", 15000, 5, "Gamer")]

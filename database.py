@@ -1,3 +1,5 @@
+from validation import normalize_text as normalize
+
 def create_tables(connection):
     connection.execute("""
     CREATE TABLE IF NOT EXISTS products (
@@ -12,3 +14,12 @@ def create_tables(connection):
 
 def price_to_cents(price):
     return round(price * 100)
+
+def insert_product(connection, product):
+    sql_insert = "INSERT INTO products (name_key, name, price_cents, stock, category) VALUES (?,?,?,?,?)"
+    with connection:
+        connection.execute(sql_insert, (normalize(product.name), product.name,
+        price_to_cents(product.price),product.stock, product.category))
+
+
+        
