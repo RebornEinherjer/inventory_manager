@@ -1,4 +1,5 @@
 from validation import normalize_text as normalize
+from product import Product
 
 def create_tables(connection):
     connection.execute("""
@@ -22,4 +23,6 @@ def insert_product(connection, product):
         price_to_cents(product.price),product.stock, product.category))
 
 
-        
+def row_to_product(row):
+    name, price_cents, stock, category = row
+    return Product(name, price_cents / 100, stock, category)

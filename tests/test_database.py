@@ -1,6 +1,6 @@
 import pytest
 import sqlite3
-from database import create_tables, price_to_cents, insert_product
+from database import create_tables, price_to_cents, insert_product, row_to_product
 from product import Product
 
 @pytest.fixture
@@ -43,3 +43,8 @@ def test_insert_product(connection):
     insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
     rows = connection.execute("SELECT name, name_key, price_cents, stock, category FROM products").fetchall()
     assert rows == [("Raton Logitech", "raton logitech", 15000, 5, "Gamer")]
+
+def test_row_to_product():
+    row = ("Raton Logitech", 1999, 5, "Gamer")
+    product = row_to_product(row)
+    assert product.to_dict() == {"nombre" : "Raton Logitech", "precio" : 19.99, "stock" : 5 , "categoria" : "Gamer"}
