@@ -1,6 +1,6 @@
 import pytest
 import sqlite3
-from database import create_tables
+from database import create_tables, price_to_cents
 
 @pytest.fixture
 def connection():
@@ -31,3 +31,10 @@ def test_empty_name_is_rejected(connection):
     sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category) VALUES (?,?,?,?,?)"
     with pytest.raises(sqlite3.IntegrityError, match="name_key <> ''"): 
         connection.execute(sql_insert, ("", "", 1500, 5, "health")) 
+
+
+@pytest.mark.parametrize("value, expected", [(19.99, 1999), (15.5, 1550), (180, 18000)])
+def test_price_to_cents(value, expected):
+    cents = price_to_cents(value)
+    assert cents == expected
+    

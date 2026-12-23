@@ -9,3 +9,6 @@ def create_tables(connection):
         category TEXT NOT NULL
     )
 """)
+
+def price_to_cents(price):
+    return round(price * 100)
