@@ -26,3 +26,8 @@ def insert_product(connection, product):
 def row_to_product(row):
     name, price_cents, stock, category = row
     return Product(name, price_cents / 100, stock, category)
+
+
+def get_all_products(connection):
+    rows = connection.execute("SELECT name, price_cents, stock, category from products ORDER BY id").fetchall()
+    return [row_to_product(row) for row in rows]
