@@ -1,4 +1,4 @@
-from validaciones import validate_products
+from validation import validate_products
 
 def validate_product_list(products):
     if not isinstance(products, list):

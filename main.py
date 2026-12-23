@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from gestion import (
+from inventory import (
     LOW_STOCK_THRESHOLD,
     add_product,
     calculate_total_value,
@@ -11,8 +11,8 @@ from gestion import (
     get_low_stock_products,
     update_stock,
 )
-from inventario_json import load_products_from_json, save_products
-from producto import Product
+from json_storage import load_products_from_json, save_products
+from product import Product
 
 
 def format_product(product):

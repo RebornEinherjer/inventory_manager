@@ -102,18 +102,18 @@ The suite contains 157 tests covering the domain model, validation, inventory op
 
 ```text
 main.py               Command-line interface (argparse)
-gestion.py            Inventory operations: add, search, filter, update stock, delete, queries
-producto.py           Product model and list validation
-validaciones.py       Data validation and text normalization
-inventario_json.py    JSON persistence with atomic saving
+inventory.py          Inventory operations: add, search, filter, update stock, delete, queries
+product.py            Product model and list validation
+validation.py         Data validation and text normalization
+json_storage.py       JSON persistence with atomic saving
 tests/                Unit, integration and CLI tests
 ```
 
-Internal module and function names are currently in Spanish; translating them to English is planned for v0.2.
+The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in Spanish so that inventories created with v0.1 can still be opened.
 
 ## Design decisions
 
-- **Layered design.** The CLI only parses arguments and displays results; business rules live in `gestion.py` and persistence in `inventario_json.py`. This is what makes the planned move to SQLite and a web API possible without rewriting the core logic.
+- **Layered design.** The CLI only parses arguments and displays results; business rules live in `inventory.py` and persistence in `json_storage.py`. This keeps the planned move to SQLite and a web API away from the interface and the validation rules.
 - **Validation in a single place.** Product data is validated when a product is created, when the inventory is loaded and before it is saved, always with the same rules.
 - **One definition of "the same name".** A shared normalization function (case-insensitive, extra whitespace collapsed) is used for searching, filtering and duplicate detection, so these operations can never disagree.
 - **Safe saving.** The inventory is written to a temporary file and only replaces the original once writing succeeds. A corrupted file is reported as an error and never silently treated as an empty inventory, so existing data is not overwritten.

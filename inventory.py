@@ -1,5 +1,5 @@
-from producto import Product, validate_product_list
-from validaciones import normalize_text, validate_products
+from product import Product, validate_product_list
+from validation import normalize_text, validate_products
 
 LOW_STOCK_THRESHOLD = 3
         

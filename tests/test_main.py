@@ -13,20 +13,20 @@ def test_add_then_list_shows_product(route, capsys):
     code = main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
 
     # 2. Check the exit code and what was printed
-    salida = capsys.readouterr()
+    output = capsys.readouterr()
     assert code == 0
-    assert "Added:" in salida.out
-    assert salida.err == ""
+    assert "Added:" in output.out
+    assert output.err == ""
 
     # 3. Run "list" on the same file
     code = main(["list", "--file", str(route)])
 
-    salida = capsys.readouterr()
+    output = capsys.readouterr()
     assert code == 0
-    assert "Raton Logitech" in salida.out
+    assert "Raton Logitech" in output.out
 
 
-def test_list_receive_unexistent_file(capsys, route):
+def test_list_with_missing_file(capsys, route):
     code = main(["list", "--file", str(route)])
     output =capsys.readouterr()
 
@@ -48,7 +48,7 @@ def test_duplicate_add(capsys, route):
     assert "already exists" in output.err   
 
 
-def test_search_unexistent_product(capsys, route):
+def test_search_missing_product(capsys, route):
     code = main(["search", "teclado wooting", "--file", str(route)])
     output = capsys.readouterr()
     assert code == 1
@@ -92,7 +92,7 @@ def test_delete_product(route, capsys, monkeypatch):
     assert "Raton Logitech" not in output.out
 
 
-def test_delete_product_function_changed(route, capsys, monkeypatch):
+def test_delete_yes_skips_confirmation(route, capsys, monkeypatch):
 
     def input_cant_be_called(prompt):
         raise AssertionError("delete --yes should not ask for confirmation")
@@ -124,7 +124,7 @@ def test_stock_changes_are_saved(route, capsys):
     output = capsys.readouterr()
     assert "stock: 12" in output.out
 
-def test_below_0_doesnt_change_stock(route, capsys):
+def test_stock_below_0_is_an_error(route, capsys):
     main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
     capsys.readouterr()
 

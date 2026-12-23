@@ -53,6 +53,8 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 | Dec 20 | MIT License | Standard permissive license for a portfolio project |
 | Dec 20 | CI with GitHub Actions on Python 3.10–3.14 | Verifies the documented minimum Python version |
 | Dec 20 | v0.1.0 released | Sprint goal met |
+| Dec 22 | Internal code translated to English before adding SQLite | New code is written in English from the start; renaming is not mixed with behavior changes |
+| Dec 22 | JSON keys stay in Spanish | They are part of the saved data: files created with v0.1 must still open. The format will be reviewed with `import`/`export` |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -60,7 +62,7 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 - Unique product names enforced with a UNIQUE constraint; atomic changes with transactions
 - JSON kept for import/export: new `import` and `export` commands
 - Migration of the existing JSON inventory
-- Translate internal code to English (names, modules, docstrings, tests)
+- [x] Translate internal code to English (names, modules, docstrings, tests)
 - Properties with setters or dataclasses; Decimal or integer cents for prices
 - Avoid double validation in `from_dict`
 - Custom ProductNotFound exception; accent-insensitive matching with unicodedata
@@ -82,5 +84,5 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 - Unique temporary file names (tempfile); .bak backup copies
 
 ## Next projects
-- Network monitor (sockets, DNS, ICMP, history and alerts): after v0.3
 - Sales analysis (Pandas, SQL and data visualization)
+- Network monitor (sockets, DNS, ICMP, history and alerts)

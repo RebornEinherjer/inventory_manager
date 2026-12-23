@@ -1,7 +1,7 @@
 import json
 import os
-from producto import Product, validate_product_list
-from validaciones import validate_products as validate
+from product import Product, validate_product_list
+from validation import validate_products as validate
 from pathlib import Path
 
 def save_products(products, path):
