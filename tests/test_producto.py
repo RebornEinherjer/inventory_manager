@@ -11,13 +11,13 @@ casos = [
 def raton():
     return Product("Raton", 180, 10, "electronica")
 
-@pytest.mark.parametrize("campo, valor, error", [("nombre", 123, TypeError), ("precio", -120, ValueError),
-    ("stock", True, TypeError), ("categoria", 123, TypeError), ("nombre", "  ", ValueError)])
-def test_constructor_rechaza_valores_invalidos(campo, valor, error):
-    copia = {**diccionario}
-    copia[campo] = valor
-    with pytest.raises(error):
-        Product(**copia)
+@pytest.mark.parametrize("campo, valor, error, mensaje", [("name", 123, TypeError, "Name.*must be a string"), ("price", -120, ValueError, "Price.*must be greater than 0"),
+    ("stock", True, TypeError, "Stock.*must be an integer"), ("category", 123, TypeError, "Category.*must be a string"), ("name", "  ", ValueError, "Name.*cannot be empty")])
+def test_constructor_rechaza_valores_invalidos(campo, valor, error, mensaje):
+    new_dict = {"name": "Raton", "price": 180, "stock": 10, "category": "electronica"}
+    new_dict[campo] = valor
+    with pytest.raises(error, match=mensaje):
+        Product(**new_dict)
 
 def test_validar_producto_a_diccionario(raton):
     
@@ -58,7 +58,7 @@ def test_str_producto(raton):
     assert str(raton) == "Product Raton of electronica category: Price: 180. In Stock: 10"
 
 def test_repr_producto(raton):
-     assert repr(raton) == "Product(nombre='Raton', precio=180, stock=10, categoria='electronica')"
+     assert repr(raton) == "Product(name='Raton', price=180, stock=10, category='electronica')"
 
 
 def test_repr_can_rebuild_product(raton):

@@ -9,25 +9,25 @@ def validate_product_list(products):
 
 class Product:
     """Represents a product with a name, price, stock and category."""
-    def __init__(self, nombre, precio, stock, categoria):
+    def __init__(self, name, price, stock, category):
         """Create a new product, validating its data.
 
         Args:
-            nombre (str): Product name.
-            precio (float): Unit price.
+            name (str): Product name.
+            price (float): Unit price.
             stock (int): Quantity available in the inventory.
-            categoria (str): Category the product belongs to.
+            category (str): Category the product belongs to.
 
         Raises:
             TypeError: If any value has the wrong type.
             ValueError: If any value is not allowed (e.g. empty name, negative stock).
         """
-        data = {"nombre": nombre, "precio": precio, "stock": stock, "categoria": categoria}
+        data = {"nombre": name, "precio": price, "stock": stock, "categoria": category}
         validate_products([data])
-        self.name = nombre
-        self.price = precio
+        self.name = name
+        self.price = price
         self.stock = stock
-        self.category = categoria
+        self.category = category
 
 
     def __repr__(self):
@@ -40,10 +40,10 @@ class Product:
             str: Formal string with the product attributes, using repr().
         """
 
-        return (f"Product(nombre={self.name!r}, "
-                f"precio={self.price!r}, "
+        return (f"Product(name={self.name!r}, "
+                f"price={self.price!r}, "
                 f"stock={self.stock!r}, "
-                f"categoria={self.category!r})")
+                f"category={self.category!r})")
 
     def __str__(self):
         """Return a readable representation of the product.
