@@ -31,3 +31,10 @@ def row_to_product(row):
 def get_all_products(connection):
     rows = connection.execute("SELECT name, price_cents, stock, category from products ORDER BY id").fetchall()
     return [row_to_product(row) for row in rows]
+
+
+def get_product(connection, name):
+    row = connection.execute("Select name, price_cents, stock, category from products WHERE name_key = ?", (normalize(name),)).fetchone()
+    if row is None:
+        return None
+    return row_to_product(row)

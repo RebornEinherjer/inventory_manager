@@ -1,7 +1,7 @@
 import sqlite3
 
 import pytest
-from database import create_tables, insert_product, price_to_cents, row_to_product, get_all_products
+from database import create_tables, insert_product, price_to_cents, row_to_product, get_all_products, get_product
 from product import Product
 
 
@@ -10,6 +10,12 @@ def connection():
     c = sqlite3.connect(":memory:")
     create_tables(c)
     return c
+
+
+@pytest.fixture
+def two_products():
+    products = [Product("Teclado Razer", 180, 8, "Gamer"), Product("Raton Logitech", 150, 5, "Gamer")]
+    return products
 
 def test_new_table_is_empty(connection):
     content = connection.execute("SELECT * from products")
@@ -52,10 +58,28 @@ def test_row_to_product():
     assert product.to_dict() == {"nombre" : "Raton Logitech", "precio" : 19.99, "stock" : 5 , "categoria" : "Gamer"}
 
 
-def test_get_all_products(connection):
-    insert_product(connection, Product("Teclado Razer", 180, 8, "Gamer"))
-    insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
+def test_get_all_products(connection, two_products):
+    for product in two_products:
+        insert_product(connection, product)
+    
     objects = get_all_products(connection)
     assert [item.to_dict() for item in objects] == [{"nombre" : "Teclado Razer", "precio" : 180, "stock" : 8 , "categoria" : "Gamer"}, 
                                                  {"nombre" : "Raton Logitech", "precio" : 150, "stock" : 5 , "categoria" : "Gamer"}]
-    
+
+
+def test_get_product_ignores_case_and_spaces(connection, two_products):
+    for product in two_products:
+        insert_product(connection, product)
+
+    wanted = get_product(connection, "  RATON  logitech ")
+
+    assert wanted.to_dict() == {"nombre": "Raton Logitech", "precio": 150, "stock": 5, "categoria": "Gamer"}
+
+
+def test_get_missing_product_returns_none(connection, two_products):
+    for product in two_products:
+        insert_product(connection, product)
+
+    wanted = get_product(connection, "Monitor")
+
+    assert wanted is None
