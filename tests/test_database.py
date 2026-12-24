@@ -25,6 +25,13 @@ def two_products():
     products = [Product("Teclado Razer", 180, 8, "Gamer"), Product("Raton Logitech", 150, 5, "Gamer")]
     return products
 
+
+@pytest.fixture
+def add_two_products(connection, two_products):
+    for product in two_products:
+        insert_product(connection, product)
+
+
 def test_new_table_is_empty(connection):
     content = connection.execute("SELECT * from products")
     assert content.fetchall() == []
@@ -66,28 +73,19 @@ def test_row_to_product():
     assert product.to_dict() == {"nombre" : "Raton Logitech", "precio" : 19.99, "stock" : 5 , "categoria" : "Gamer"}
 
 
-def test_get_all_products(connection, two_products):
-    for product in two_products:
-        insert_product(connection, product)
-    
+def test_get_all_products(connection, add_two_products):
     objects = get_all_products(connection)
     assert [item.to_dict() for item in objects] == [{"nombre" : "Teclado Razer", "precio" : 180, "stock" : 8 , "categoria" : "Gamer"}, 
                                                  {"nombre" : "Raton Logitech", "precio" : 150, "stock" : 5 , "categoria" : "Gamer"}]
 
 
-def test_get_product_ignores_case_and_spaces(connection, two_products):
-    for product in two_products:
-        insert_product(connection, product)
-
+def test_get_product_ignores_case_and_spaces(connection, add_two_products):
     wanted = get_product(connection, "  RATON  logitech ")
 
     assert wanted.to_dict() == {"nombre": "Raton Logitech", "precio": 150, "stock": 5, "categoria": "Gamer"}
 
 
-def test_get_missing_product_returns_none(connection, two_products):
-    for product in two_products:
-        insert_product(connection, product)
-
+def test_get_missing_product_returns_none(connection, add_two_products):
     wanted = get_product(connection, "Monitor")
 
     assert wanted is None
@@ -98,10 +96,7 @@ def test_get_product_rejects_empty_name(connection, name):
         get_product(connection, name)
 
 
-def test_change_stock(connection, two_products):
-    for product in two_products:
-        insert_product(connection, product)
-
+def test_change_stock(connection, add_two_products):
     change_stock(connection, "Raton Logitech", 2)
     changed = get_product(connection, "Raton Logitech")
     assert changed.stock == 7
@@ -109,10 +104,7 @@ def test_change_stock(connection, two_products):
     assert unchanged.stock == 8
 
 
-def test_change_stock_rejects_negative_result(connection, two_products):
-    for product in two_products:
-        insert_product(connection, product)
-
+def test_change_stock_rejects_negative_result(connection, add_two_products):
     with pytest.raises(ValueError, match="cannot be lower than 0"):
         change_stock(connection, "Raton Logitech", -6)
 
