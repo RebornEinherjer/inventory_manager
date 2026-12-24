@@ -180,12 +180,16 @@ def test_products_survive_reopening(tmp_path):
     connection = open_database(path)
     insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
     connection.close()
-
     connection = open_database(path)
     products = get_all_products(connection)
     connection.close()
     assert [product.name for product in products] == ["Raton Logitech"]
 
     
-    
+def test_insert_product_rejects_duplicate(connection, add_two_products):
+    with pytest.raises(ValueError, match="already exists"):
+        insert_product(connection, Product("  RATON  LOGITECH  ", 150, 5, "Gamer"))
+
+
+
     

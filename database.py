@@ -21,6 +21,9 @@ def price_to_cents(price):
 
 
 def insert_product(connection, product):
+    existing = get_product(connection, product.name)
+    if existing is not None:
+        raise ValueError(f"A product named {product.name!r} already exists")
     sql_insert = "INSERT INTO products (name_key, name, price_cents, stock, category) VALUES (?,?,?,?,?)"
     with connection:
         connection.execute(
