@@ -1,7 +1,15 @@
 import sqlite3
 
 import pytest
-from database import create_tables, insert_product, price_to_cents, row_to_product, get_all_products, get_product
+from database import (
+    change_stock,
+    create_tables,
+    get_all_products,
+    get_product,
+    insert_product,
+    price_to_cents,
+    row_to_product,
+)
 from product import Product
 
 
@@ -83,3 +91,22 @@ def test_get_missing_product_returns_none(connection, two_products):
     wanted = get_product(connection, "Monitor")
 
     assert wanted is None
+
+@pytest.mark.parametrize("name", ["", " "])
+def test_get_product_rejects_empty_name(connection, name):
+    with pytest.raises(ValueError, match="name cannot"):
+        get_product(connection, name)
+
+
+def test_change_stock(connection, two_products):
+    for product in two_products:
+        insert_product(connection, product)
+
+    change_stock(connection, "Raton Logitech", 2)
+    changed = get_product(connection, "Raton Logitech")
+    assert changed.stock == 7
+    unchanged = get_product(connection , "Teclado Razer")
+    assert unchanged.stock == 8
+
+
+    

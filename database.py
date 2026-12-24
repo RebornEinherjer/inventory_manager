@@ -34,7 +34,23 @@ def get_all_products(connection):
 
 
 def get_product(connection, name):
-    row = connection.execute("Select name, price_cents, stock, category from products WHERE name_key = ?", (normalize(name),)).fetchone()
+    normalized = normalize(name)
+    if not normalized:
+        raise ValueError("Product name cannot be empty")
+    row = connection.execute("Select name, price_cents, stock, category from products WHERE name_key = ?", (normalized,)).fetchone()
     if row is None:
         return None
     return row_to_product(row)
+
+
+def change_stock(connection, name, quantity):
+    to_change = get_product(connection, name)
+    if to_change is not None:
+        new_stock = to_change.stock + quantity
+        if new_stock < 0:
+            raise ValueError("The stock cannot be lower than 0")
+        sql_change = "UPDATE products SET stock = stock + ? WHERE name_key = ?"
+        with connection:
+            connection.execute(sql_change, (quantity, normalize(name)))
+    else:
+        raise ValueError(f"Product {name!r} not found")
