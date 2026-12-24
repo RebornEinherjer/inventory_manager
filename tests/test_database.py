@@ -1,7 +1,9 @@
-import pytest
 import sqlite3
-from database import create_tables, price_to_cents, insert_product, row_to_product
+
+import pytest
+from database import create_tables, insert_product, price_to_cents, row_to_product, get_all_products
 from product import Product
+
 
 @pytest.fixture
 def connection():
@@ -48,3 +50,12 @@ def test_row_to_product():
     row = ("Raton Logitech", 1999, 5, "Gamer")
     product = row_to_product(row)
     assert product.to_dict() == {"nombre" : "Raton Logitech", "precio" : 19.99, "stock" : 5 , "categoria" : "Gamer"}
+
+
+def test_get_all_products(connection):
+    insert_product(connection, Product("Teclado Razer", 180, 8, "Gamer"))
+    insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
+    objects = get_all_products(connection)
+    assert [item.to_dict() for item in objects] == [{"nombre" : "Teclado Razer", "precio" : 180, "stock" : 8 , "categoria" : "Gamer"}, 
+                                                 {"nombre" : "Raton Logitech", "precio" : 150, "stock" : 5 , "categoria" : "Gamer"}]
+    
