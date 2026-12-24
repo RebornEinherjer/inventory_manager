@@ -109,4 +109,12 @@ def test_change_stock(connection, two_products):
     assert unchanged.stock == 8
 
 
-    
+def test_change_stock_rejects_negative_result(connection, two_products):
+    for product in two_products:
+        insert_product(connection, product)
+
+    with pytest.raises(ValueError, match="cannot be lower than 0"):
+        change_stock(connection, "Raton Logitech", -6)
+
+    unchanged = get_product(connection, "Raton Logitech")
+    assert unchanged.stock == 5
