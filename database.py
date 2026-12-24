@@ -1,5 +1,6 @@
 from product import Product
 from validation import normalize_text as normalize
+import sqlite3
 
 
 def create_tables(connection):
@@ -84,3 +85,8 @@ def delete_product(connection, name):
         connection.execute(sql_change, (normalize(to_delete.name),))
     return to_delete
 
+
+def open_database(path):
+    connection = sqlite3.connect(path)
+    create_tables(connection)
+    return connection

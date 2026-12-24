@@ -10,6 +10,7 @@ from database import (
     insert_product,
     price_to_cents,
     row_to_product,
+    open_database
 )
 from product import Product
 
@@ -174,7 +175,16 @@ def test_delete_product(connection, add_two_products, name, deleted_name, remain
     assert deleted.name == deleted_name
     assert [product.name for product in products] == [remaining]
 
+def test_products_survive_reopening(tmp_path):
+    path = tmp_path / "products.db"
+    connection = open_database(path)
+    insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
+    connection.close()
 
+    connection = open_database(path)
+    products = get_all_products(connection)
+    connection.close()
+    assert [product.name for product in products] == ["Raton Logitech"]
 
     
     
