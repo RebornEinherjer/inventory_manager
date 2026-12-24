@@ -44,6 +44,8 @@ def get_product(connection, name):
 
 
 def change_stock(connection, name, quantity):
+    if not isinstance(quantity, int) or isinstance(quantity, bool):
+        raise TypeError("Quantity must be an integer")
     to_change = get_product(connection, name)
     if to_change is not None:
         new_stock = to_change.stock + quantity

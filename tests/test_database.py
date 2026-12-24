@@ -110,3 +110,9 @@ def test_change_stock_rejects_negative_result(connection, add_two_products):
 
     unchanged = get_product(connection, "Raton Logitech")
     assert unchanged.stock == 5
+
+@pytest.mark.parametrize("name, value, message, error", [("Monitor", 5, "not found", ValueError),
+("Raton Logitech", 2.5,"Quantity must be an integer", TypeError), ("Raton Logitech", True, "Quantity must be", TypeError)])
+def test_change_stock_rejects_invalid_input(connection, add_two_products, name, value, message, error):
+    with pytest.raises(error, match=message):
+        change_stock(connection, name, value)
