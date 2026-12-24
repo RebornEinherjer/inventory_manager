@@ -1,5 +1,6 @@
-from validation import normalize_text as normalize
 from product import Product
+from validation import normalize_text as normalize
+
 
 def create_tables(connection):
     connection.execute("""
@@ -13,14 +14,24 @@ def create_tables(connection):
     )
 """)
 
+
 def price_to_cents(price):
     return round(price * 100)
+
 
 def insert_product(connection, product):
     sql_insert = "INSERT INTO products (name_key, name, price_cents, stock, category) VALUES (?,?,?,?,?)"
     with connection:
-        connection.execute(sql_insert, (normalize(product.name), product.name,
-        price_to_cents(product.price),product.stock, product.category))
+        connection.execute(
+            sql_insert,
+            (
+                normalize(product.name),
+                product.name,
+                price_to_cents(product.price),
+                product.stock,
+                product.category,
+            ),
+        )
 
 
 def row_to_product(row):
@@ -29,7 +40,9 @@ def row_to_product(row):
 
 
 def get_all_products(connection):
-    rows = connection.execute("SELECT name, price_cents, stock, category from products ORDER BY id").fetchall()
+    rows = connection.execute(
+        "SELECT name, price_cents, stock, category from products ORDER BY id"
+    ).fetchall()
     return [row_to_product(row) for row in rows]
 
 
@@ -37,7 +50,10 @@ def get_product(connection, name):
     normalized = normalize(name)
     if not normalized:
         raise ValueError("Product name cannot be empty")
-    row = connection.execute("Select name, price_cents, stock, category from products WHERE name_key = ?", (normalized,)).fetchone()
+    row = connection.execute(
+        "Select name, price_cents, stock, category from products WHERE name_key = ?",
+        (normalized,),
+    ).fetchone()
     if row is None:
         return None
     return row_to_product(row)
@@ -56,3 +72,15 @@ def change_stock(connection, name, quantity):
             connection.execute(sql_change, (quantity, normalize(name)))
     else:
         raise ValueError(f"Product {name!r} not found")
+
+
+def delete_product(connection, name):
+    to_delete = get_product(connection, name)
+    if to_delete is None:
+        raise ValueError(f"Product {name!r} not found")
+
+    sql_change = "DELETE FROM products WHERE name_key = ?"
+    with connection:
+        connection.execute(sql_change, (normalize(to_delete.name),))
+    return to_delete
+

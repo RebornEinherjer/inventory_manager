@@ -2,6 +2,7 @@ import sqlite3
 
 import pytest
 from database import (
+    delete_product,
     change_stock,
     create_tables,
     get_all_products,
@@ -22,7 +23,10 @@ def connection():
 
 @pytest.fixture
 def two_products():
-    products = [Product("Teclado Razer", 180, 8, "Gamer"), Product("Raton Logitech", 150, 5, "Gamer")]
+    products = [
+        Product("Teclado Razer", 180, 8, "Gamer"),
+        Product("Raton Logitech", 150, 5, "Gamer"),
+    ]
     return products
 
 
@@ -36,59 +40,88 @@ def test_new_table_is_empty(connection):
     content = connection.execute("SELECT * from products")
     assert content.fetchall() == []
 
+
 def test_duplicate_name_is_rejected(connection):
     sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category) VALUES (?,?,?,?,?)"
-    connection.execute(sql_insert, ("Raton Logitech", "raton logitech", 15000, 5, "Gamer"))
+    connection.execute(
+        sql_insert, ("Raton Logitech", "raton logitech", 15000, 5, "Gamer")
+    )
     with pytest.raises(sqlite3.IntegrityError, match="products.name_key"):
-        connection.execute(sql_insert, (" Raton logitech ", "raton logitech", 15000, 5, "Gamer"))
+        connection.execute(
+            sql_insert, (" Raton logitech ", "raton logitech", 15000, 5, "Gamer")
+        )
     content = connection.execute("SELECT * from products")
     assert len(content.fetchall()) == 1
 
 
-@pytest.mark.parametrize("price_cents, stock, message", [(0, 5, "price_cents > 0"), (15000, -1, "stock >= 0")])
+@pytest.mark.parametrize(
+    "price_cents, stock, message",
+    [(0, 5, "price_cents > 0"), (15000, -1, "stock >= 0")],
+)
 def test_invalid_numbers_are_rejected(connection, price_cents, stock, message):
     sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category) VALUES (?,?,?,?,?)"
     with pytest.raises(sqlite3.IntegrityError, match=message):
-        connection.execute(sql_insert, ("Raton Logitech", "raton logitech", price_cents, stock, "Gamer"))
+        connection.execute(
+            sql_insert,
+            ("Raton Logitech", "raton logitech", price_cents, stock, "Gamer"),
+        )
+
 
 def test_empty_name_is_rejected(connection):
     sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category) VALUES (?,?,?,?,?)"
-    with pytest.raises(sqlite3.IntegrityError, match="name_key <> ''"): 
-        connection.execute(sql_insert, ("", "", 1500, 5, "health")) 
+    with pytest.raises(sqlite3.IntegrityError, match="name_key <> ''"):
+        connection.execute(sql_insert, ("", "", 1500, 5, "health"))
 
 
 @pytest.mark.parametrize("value, expected", [(19.99, 1999), (15.5, 1550), (180, 18000)])
 def test_price_to_cents(value, expected):
     cents = price_to_cents(value)
     assert cents == expected
-    
+
+
 def test_insert_product(connection):
     insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
-    rows = connection.execute("SELECT name, name_key, price_cents, stock, category FROM products").fetchall()
+    rows = connection.execute(
+        "SELECT name, name_key, price_cents, stock, category FROM products"
+    ).fetchall()
     assert rows == [("Raton Logitech", "raton logitech", 15000, 5, "Gamer")]
+
 
 def test_row_to_product():
     row = ("Raton Logitech", 1999, 5, "Gamer")
     product = row_to_product(row)
-    assert product.to_dict() == {"nombre" : "Raton Logitech", "precio" : 19.99, "stock" : 5 , "categoria" : "Gamer"}
+    assert product.to_dict() == {
+        "nombre": "Raton Logitech",
+        "precio": 19.99,
+        "stock": 5,
+        "categoria": "Gamer",
+    }
 
 
 def test_get_all_products(connection, add_two_products):
     objects = get_all_products(connection)
-    assert [item.to_dict() for item in objects] == [{"nombre" : "Teclado Razer", "precio" : 180, "stock" : 8 , "categoria" : "Gamer"}, 
-                                                 {"nombre" : "Raton Logitech", "precio" : 150, "stock" : 5 , "categoria" : "Gamer"}]
+    assert [item.to_dict() for item in objects] == [
+        {"nombre": "Teclado Razer", "precio": 180, "stock": 8, "categoria": "Gamer"},
+        {"nombre": "Raton Logitech", "precio": 150, "stock": 5, "categoria": "Gamer"},
+    ]
 
 
 def test_get_product_ignores_case_and_spaces(connection, add_two_products):
     wanted = get_product(connection, "  RATON  logitech ")
 
-    assert wanted.to_dict() == {"nombre": "Raton Logitech", "precio": 150, "stock": 5, "categoria": "Gamer"}
+    assert wanted.to_dict() == {
+        "nombre": "Raton Logitech",
+        "precio": 150,
+        "stock": 5,
+        "categoria": "Gamer",
+    }
 
 
 def test_get_missing_product_returns_none(connection, add_two_products):
     wanted = get_product(connection, "Monitor")
 
     assert wanted is None
+
 
 @pytest.mark.parametrize("name", ["", " "])
 def test_get_product_rejects_empty_name(connection, name):
@@ -100,7 +133,7 @@ def test_change_stock(connection, add_two_products):
     change_stock(connection, "Raton Logitech", 2)
     changed = get_product(connection, "Raton Logitech")
     assert changed.stock == 7
-    unchanged = get_product(connection , "Teclado Razer")
+    unchanged = get_product(connection, "Teclado Razer")
     assert unchanged.stock == 8
 
 
@@ -111,8 +144,38 @@ def test_change_stock_rejects_negative_result(connection, add_two_products):
     unchanged = get_product(connection, "Raton Logitech")
     assert unchanged.stock == 5
 
-@pytest.mark.parametrize("name, value, message, error", [("Monitor", 5, "not found", ValueError),
-("Raton Logitech", 2.5,"Quantity must be an integer", TypeError), ("Raton Logitech", True, "Quantity must be", TypeError)])
-def test_change_stock_rejects_invalid_input(connection, add_two_products, name, value, message, error):
+
+@pytest.mark.parametrize(
+    "name, value, message, error",
+    [
+        ("Monitor", 5, "not found", ValueError),
+        ("Raton Logitech", 2.5, "Quantity must be an integer", TypeError),
+        ("Raton Logitech", True, "Quantity must be", TypeError),
+    ],
+)
+def test_change_stock_rejects_invalid_input(
+    connection, add_two_products, name, value, message, error
+):
     with pytest.raises(error, match=message):
         change_stock(connection, name, value)
+
+def test_delete_missing_product_is_rejected(connection, add_two_products):
+    with pytest.raises(ValueError, match="'Monitor' not found"):
+        delete_product(connection, "Monitor")
+
+@pytest.mark.parametrize("name, deleted_name, remaining", [
+    ("  RATON  logitech ", "Raton Logitech", "Teclado Razer"),
+    ("Teclado Razer", "Teclado Razer", "Raton Logitech"),
+])
+def test_delete_product(connection, add_two_products, name, deleted_name, remaining):
+    deleted = delete_product(connection, name)
+    products = get_all_products(connection)
+
+    assert deleted.name == deleted_name
+    assert [product.name for product in products] == [remaining]
+
+
+
+    
+    
+    
