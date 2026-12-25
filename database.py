@@ -103,7 +103,7 @@ def delete_product(connection, name):
     if to_delete is None:
         raise ValueError(f"Product {name!r} not found")
 
-    sql_change = "DELETE FROM products WHERE name_key = ?"
+    sql_change = "UPDATE products SET deleted_at = datetime('now') WHERE name_key = ? AND deleted_at IS NULL"
     with connection:
         connection.execute(sql_change, (normalize(to_delete.name),))
     return to_delete

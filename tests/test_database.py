@@ -319,3 +319,13 @@ def test_change_stock_does_not_touch_deleted_products(connection):
 
     rows = connection.execute("SELECT stock FROM products ORDER BY id").fetchall()
     assert rows == [(5,), (3,)]
+
+
+def test_delete_keeps_the_row_in_the_table(connection):
+    insert_product(connection, Product("Raton", 150, 5, "Gamer"))
+    delete_product(connection, "Raton")
+    row = connection.execute("SELECT name, deleted_at FROM products").fetchone()
+    name, deleted_at = row
+    assert name == "Raton"
+    assert deleted_at is not None
+
