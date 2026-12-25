@@ -161,8 +161,12 @@ def get_deleted_products(connection):
     return [row_to_product(row) for row in rows]
 
 
-def restore_product(connection, name):
-    existing = get_product(connection, name)
+def restore_product(connection, name, new_name = None):
+    if new_name is None:
+        final_name = name
+    else:
+        final_name = new_name
+    existing = get_product(connection, final_name)
     if existing is not None:
         raise ValueError(f"A product named {existing.name!r} already exists")
 
@@ -175,5 +179,13 @@ def restore_product(connection, name):
         raise ValueError(f"Product {name!r} not found in the recycle bin")
 
     with connection:
-        connection.execute("UPDATE products SET deleted_at = NULL WHERE id = ?", (row[0],))
-    return get_product(connection, name)
+        if new_name is not None:
+            connection.execute(
+                "UPDATE products SET name = ?, name_key = ? WHERE id = ?",
+                (new_name, normalize(new_name), row[0]),
+            )
+        connection.execute(
+            "UPDATE products SET deleted_at = NULL WHERE id = ?",
+            (row[0],),
+        )
+    return get_product(connection, final_name)

@@ -393,3 +393,10 @@ def test_restore_rejects_name_in_use(connection, add_two_products):
     deleted = get_deleted_products(connection)
     assert [product.name for product in deleted] == ["Logitech Mouse"]
     
+
+def test_restore_with_new_name(connection, add_two_products):
+    delete_product(connection, "Logitech Mouse")
+    insert_product(connection, Product("Logitech Mouse", 150, 20, "Gamer"))
+    restore_product(connection, "Logitech Mouse", "Logitech G Pro X2 Mouse")
+    products = get_all_products(connection)
+    assert [product.name for product in products if "Mouse" in product.name] == ["Logitech G Pro X2 Mouse", "Logitech Mouse" ]
