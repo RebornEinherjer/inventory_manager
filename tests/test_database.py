@@ -9,6 +9,7 @@ from database import (
     get_all_products,
     get_low_stock_products,
     get_product,
+    get_products_by_category,
     insert_product,
     price_to_cents,
     row_to_product,
@@ -45,13 +46,14 @@ def test_new_table_is_empty(connection):
 
 
 def test_duplicate_name_is_rejected(connection):
-    sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category) VALUES (?,?,?,?,?)"
+    sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category, category_key) VALUES (?,?,?,?,?,?)"
     connection.execute(
-        sql_insert, ("Raton Logitech", "raton logitech", 15000, 5, "Gamer")
+        sql_insert, ("Raton Logitech", "raton logitech", 15000, 5, "Gamer", "gamer")
     )
     with pytest.raises(sqlite3.IntegrityError, match="products.name_key"):
         connection.execute(
-            sql_insert, (" Raton logitech ", "raton logitech", 15000, 5, "Gamer")
+            sql_insert,
+            (" Raton logitech ", "raton logitech", 15000, 5, "Gamer", "gamer"),
         )
     content = connection.execute("SELECT * from products")
     assert len(content.fetchall()) == 1
@@ -62,18 +64,18 @@ def test_duplicate_name_is_rejected(connection):
     [(0, 5, "price_cents > 0"), (15000, -1, "stock >= 0")],
 )
 def test_invalid_numbers_are_rejected(connection, price_cents, stock, message):
-    sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category) VALUES (?,?,?,?,?)"
+    sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category, category_key) VALUES (?,?,?,?,?,?)"
     with pytest.raises(sqlite3.IntegrityError, match=message):
         connection.execute(
             sql_insert,
-            ("Raton Logitech", "raton logitech", price_cents, stock, "Gamer"),
+            ("Raton Logitech", "raton logitech", price_cents, stock, "Gamer", "gamer"),
         )
 
 
 def test_empty_name_is_rejected(connection):
-    sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category) VALUES (?,?,?,?,?)"
+    sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category, category_key) VALUES (?,?,?,?,?,?)"
     with pytest.raises(sqlite3.IntegrityError, match="name_key <> ''"):
-        connection.execute(sql_insert, ("", "", 1500, 5, "health"))
+        connection.execute(sql_insert, ("", "", 1500, 5, "Health", "health"))
 
 
 @pytest.mark.parametrize("value, expected", [(19.99, 1999), (15.5, 1550), (180, 18000)])
@@ -228,3 +230,21 @@ def test_calculate_total_value_is_exact(connection):
 
 def test_total_value_of_empty_inventory_is_zero(connection):
     assert calculate_total_value(connection) == 0
+
+
+def test_get_products_by_category_ignores_case_and_spaces(connection, add_two_products):
+    insert_product(connection, Product("Trípode", 40, 2, "CÁMARAS  Foto"))
+
+    products = get_products_by_category(connection, " cámaras foto ")
+
+    assert [product.name for product in products] == ["Trípode"]
+
+
+def test_get_products_by_unknown_category_is_empty(connection, add_two_products):
+    assert get_products_by_category(connection, "Kitchen") == []
+
+
+@pytest.mark.parametrize("category", ["", "   "])
+def test_get_products_by_category_rejects_empty_category(connection, category):
+    with pytest.raises(ValueError, match="Category cannot be empty"):
+        get_products_by_category(connection, category)

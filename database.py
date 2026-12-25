@@ -1,6 +1,7 @@
+import sqlite3
+
 from product import Product
 from validation import normalize_text as normalize
-import sqlite3
 
 
 def create_tables(connection):
@@ -11,6 +12,7 @@ def create_tables(connection):
         name TEXT NOT NULL,
         price_cents INTEGER NOT NULL CHECK (price_cents > 0),
         stock INTEGER NOT NULL CHECK (stock >= 0),
+        category_key TEXT NOT NULL CHECK (category_key <> ''),
         category TEXT NOT NULL
     )
 """)
@@ -24,7 +26,11 @@ def insert_product(connection, product):
     existing = get_product(connection, product.name)
     if existing is not None:
         raise ValueError(f"A product named {product.name!r} already exists")
-    sql_insert = "INSERT INTO products (name_key, name, price_cents, stock, category) VALUES (?,?,?,?,?)"
+    sql_insert = (
+        "INSERT INTO products"
+        " (name_key, name, price_cents, stock, category_key, category)"
+        " VALUES (?,?,?,?,?,?)"
+    )
     with connection:
         connection.execute(
             sql_insert,
@@ -33,6 +39,7 @@ def insert_product(connection, product):
                 product.name,
                 price_to_cents(product.price),
                 product.stock,
+                normalize(product.category),
                 product.category,
             ),
         )
@@ -98,6 +105,18 @@ def get_low_stock_products(connection, threshold):
         "SELECT name, price_cents, stock, category FROM products"
         " WHERE stock <= ? ORDER BY id",
         (threshold,),
+    ).fetchall()
+    return [row_to_product(row) for row in rows]
+
+
+def get_products_by_category(connection, category):
+    category_key = normalize(category)
+    if not category_key:
+        raise ValueError("Category cannot be empty")
+    rows = connection.execute(
+        "SELECT name, price_cents, stock, category FROM products"
+        " WHERE category_key = ? ORDER BY id",
+        (category_key,),
     ).fetchall()
     return [row_to_product(row) for row in rows]
 

@@ -9,13 +9,11 @@ from database import (
     get_all_products,
     get_low_stock_products,
     get_product,
+    get_products_by_category,
     insert_product,
     open_database,
 )
-from inventory import (
-    LOW_STOCK_THRESHOLD,
-    filter_by_category,
-)
+from inventory import LOW_STOCK_THRESHOLD
 from product import Product
 
 
@@ -63,8 +61,7 @@ def run_total_value(connection):
 
 
 def run_filter(connection, args):
-    products = get_all_products(connection)
-    filtered_list = filter_by_category(products, args.category)
+    filtered_list = get_products_by_category(connection, args.category)
     if not filtered_list:
         print(
             f"There are no products in the {args.category} category in the inventory."
