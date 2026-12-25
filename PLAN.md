@@ -55,17 +55,28 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 | Dec 20 | v0.1.0 released | Sprint goal met |
 | Dec 22 | Internal code translated to English before adding SQLite | New code is written in English from the start; renaming is not mixed with behavior changes |
 | Dec 22 | JSON keys stay in Spanish | They are part of the saved data: files created with v0.1 must still open. The format will be reviewed with `import`/`export` |
+| Dec 23 | Prices stored as integer cents, converted with `round` | SQLite has no exact decimal type; integers can be summed exactly. `int` would truncate 19.99 to 1998 |
+| Dec 23 | `name_key` column with UNIQUE, next to `name` | SQLite cannot call `normalize_text`; the original name is kept for display |
+| Dec 23 | Separate `id` as primary key | The name can change; future tables need a stable reference |
+| Dec 23 | Database functions receive the connection | Tests use `:memory:`; only the CLI opens a real file |
+| Dec 23 | Recycle bin confirmed for v0.2; accent-insensitive names moved to Later | Accents are an uncommon case and do not block anything |
+| Dec 24 | Every command except `add` fails if the file does not exist (replaces the Dec 18 decision) | A mistyped path must not create an empty database or look like lost data |
+| Dec 24 | Low stock, total value and category filters run in SQL | Only the needed rows are read; Python does not build the whole inventory |
+| Dec 24 | `category_key` column instead of `LOWER(category)` | `LOWER` ignores accented letters and repeated spaces |
+| Dec 24 | The CLI is kept after the web frontend, without new features beyond import/export and the recycle bin | Useful for backups and scripts; new work goes to the API |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
-- SQLite storage (sqlite3 module), one query per operation
-- Unique product names enforced with a UNIQUE constraint; atomic changes with transactions
+- [x] SQLite storage (sqlite3 module), one query per operation
+- [x] Unique product names enforced with a UNIQUE constraint; atomic changes with transactions
+- [x] CLI running on SQLite
 - JSON kept for import/export: new `import` and `export` commands
 - Migration of the existing JSON inventory
 - [x] Translate internal code to English (names, modules, docstrings, tests)
-- Properties with setters or dataclasses; Decimal or integer cents for prices
+- [x] Integer cents for prices
+- Properties with setters or dataclasses
 - Avoid double validation in `from_dict`
-- Custom ProductNotFound exception; accent-insensitive matching with unicodedata
+- Custom ProductNotFound exception
 - Recycle bin to restore deleted products
 - Error messages without "index 0" when validating a single product
 
@@ -78,6 +89,8 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 - Web page that uses the API (HTML, CSS and JavaScript)
 
 ### Later
+- Accent-insensitive matching with unicodedata
+- Schema migrations for databases that already contain data
 - Per-product minimum stock; stock movements log and reorder point
 - Merge stock when adding an existing product
 - `--dry-run` option for commands that modify the inventory

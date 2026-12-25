@@ -3,17 +3,17 @@ import sqlite3
 import pytest
 from database import (
     calculate_total_value,
-    delete_product,
     change_stock,
     create_tables,
+    delete_product,
     get_all_products,
     get_low_stock_products,
     get_product,
     get_products_by_category,
     insert_product,
+    open_database,
     price_to_cents,
     row_to_product,
-    open_database
 )
 from product import Product
 

@@ -1,11 +1,11 @@
 # Inventory Manager
 [![Tests](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml/badge.svg)](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml)
 
-**Status:** v0.1.0 released. v0.2 (SQLite storage) in progress. See [PLAN.md](PLAN.md).
+**Status:** v0.1.0 released. v0.2 in progress: the CLI already runs on SQLite; JSON import/export and the recycle bin are next. See [PLAN.md](PLAN.md).
 
-A command-line inventory management tool written in Python. It lets you track products, monitor stock levels and calculate inventory value, storing the data in a local JSON file.
+A command-line inventory management tool written in Python. It lets you track products, monitor stock levels and calculate inventory value, storing the data in a local SQLite database.
 
-Built as a portfolio project to practice layered design, input validation, safe file handling and automated testing.
+Built as a portfolio project to practice layered design, input validation, SQL storage and automated testing.
 
 ## Features
 
@@ -24,7 +24,8 @@ Built as a portfolio project to practice layered design, input validation, safe 
 
 - **Input validation** — Rejects invalid product data: wrong types, empty names or categories, non-positive or non-finite prices (such as `NaN` or `inf`), and negative stock.
 - **Duplicate prevention** — Product names must be unique; names are compared ignoring case and extra whitespace.
-- **Atomic saving** — Changes are written to a temporary file that replaces the original only once writing has succeeded, so a failed save never leaves the inventory corrupted.
+- **Transactions and constraints** — Every change runs in a transaction, and the database itself rejects duplicate names, empty text, negative stock and non-positive prices.
+- **Exact amounts** — Prices are stored as integer cents, so totals have no floating-point errors.
 - **Deletion confirmation** — Asks for confirmation before removing a product, unless bypassed with `--yes`.
 - **Clear error handling** — Shows a concise error message and exits with a non-zero status code when an operation fails.
 
@@ -43,7 +44,7 @@ python -m pip install pytest   # only needed to run the tests
 
 ## Usage
 
-All commands accept `--file PATH` to choose the inventory file (default: `inventario.json`). If the file does not exist, read-only commands show an empty inventory and `add` creates it.
+All commands accept `--file PATH` to choose the inventory file (default: `inventory.db`). `add` creates the file if it does not exist; every other command reports an error, so a mistyped path never creates an empty inventory.
 
 ```console
 $ python main.py add "Logitech Mouse" 25.99 12 Electronics
@@ -96,27 +97,28 @@ Run `python main.py --help` or `python main.py <command> --help` for all options
 python -m pytest
 ```
 
-The suite contains 157 tests covering the domain model, validation, inventory operations, JSON persistence (including simulated write failures), an end-to-end integration flow and the CLI.
+The suite covers the domain model, validation, database operations and constraints, JSON persistence (including simulated write failures) and the CLI.
 
 ## Project structure
 
 ```text
 main.py               Command-line interface (argparse)
-inventory.py          Inventory operations: add, search, filter, update stock, delete, queries
+database.py           SQLite storage: table, constraints and one function per operation
+inventory.py          In-memory operations from v0.1, being replaced by database.py
 product.py            Product model and list validation
 validation.py         Data validation and text normalization
-json_storage.py       JSON persistence with atomic saving
+json_storage.py       JSON persistence from v0.1, kept for the upcoming import/export
 tests/                Unit, integration and CLI tests
 ```
 
-The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in Spanish so that inventories created with v0.1 can still be opened.
+The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in Spanish so that inventories created with v0.1 can be imported once the `import` command is available.
 
 ## Design decisions
 
-- **Layered design.** The CLI only parses arguments and displays results; business rules live in `inventory.py` and persistence in `json_storage.py`. This keeps the planned move to SQLite and a web API away from the interface and the validation rules.
-- **Validation in a single place.** Product data is validated when a product is created, when the inventory is loaded and before it is saved, always with the same rules.
-- **One definition of "the same name".** A shared normalization function (case-insensitive, extra whitespace collapsed) is used for searching, filtering and duplicate detection, so these operations can never disagree.
-- **Safe saving.** The inventory is written to a temporary file and only replaces the original once writing succeeds. A corrupted file is reported as an error and never silently treated as an empty inventory, so existing data is not overwritten.
+- **Layered design.** The CLI only parses arguments and displays results; `database.py` owns the SQL and `validation.py` the rules. Moving from JSON to SQLite changed where each command gets its data, not what the user sees, and the web API will reuse the same functions.
+- **Two lines of defense.** Python validates first and gives clear messages; the table constraints (`UNIQUE`, `CHECK`, `NOT NULL`) guarantee that invalid data is never stored, whatever code writes to it.
+- **One definition of "the same name".** A shared normalization function (case-insensitive, extra whitespace collapsed) produces the `name_key` and `category_key` columns, used for searching, filtering and duplicate detection. SQLite's own `LOWER` does not handle accented letters or repeated spaces.
+- **The connection is a parameter.** Database functions receive an open connection instead of creating it, so tests use an in-memory database and the CLI a real file with the same code.
 - **Testable CLI.** `main()` receives its arguments and returns an exit code, so the CLI is tested directly with pytest (`capsys`, `monkeypatch`, `tmp_path`) without spawning processes.
 
 ## Roadmap
