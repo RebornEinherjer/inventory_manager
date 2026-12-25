@@ -1,6 +1,9 @@
 from product import Product
 from validation import normalize_text as normalize
+from validation import validate_products
 import sqlite3
+
+LOW_STOCK_THRESHOLD = 3
 
 
 def create_tables(connection):
@@ -25,6 +28,8 @@ def price_to_cents(price):
 
 
 def insert_product(connection, product):
+    # Attributes can change after the product is created, so check them again
+    validate_products([product.to_dict()])
     existing = get_product(connection, product.name)
     if existing is not None:
         raise ValueError(f"A product named {existing.name!r} already exists")
@@ -98,7 +103,7 @@ def delete_product(connection, name):
     return to_delete
 
 
-def get_low_stock_products(connection, threshold):
+def get_low_stock_products(connection, threshold=LOW_STOCK_THRESHOLD):
     if not isinstance(threshold, int) or isinstance(threshold, bool):
         raise TypeError("Threshold must be an integer")
     if threshold < 0:

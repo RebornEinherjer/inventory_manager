@@ -1,6 +1,6 @@
 import json
 import os
-from product import Product, validate_product_list
+from product import validate_product_list
 from validation import validate_products as validate
 from pathlib import Path
 
@@ -41,11 +41,6 @@ def save_products(products, path):
         temporary_path.unlink(missing_ok=True)
         raise
 
-def load_products_dicts(path):
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    validate(data)
-    return data    
 
 def load_json_items(path):
     """Read a JSON file that contains a list, without checking its items."""
@@ -54,11 +49,3 @@ def load_json_items(path):
     if not isinstance(items, list):
         raise TypeError("The JSON file must contain a list of products")
     return items
-
-
-def load_products_from_json(path):
-    data = load_products_dicts(path)
-    products = []
-    for item in data:
-        products.append(Product.from_dict(item))
-    return products

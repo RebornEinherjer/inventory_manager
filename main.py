@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from database import (
+    LOW_STOCK_THRESHOLD,
     calculate_total_value,
     change_stock,
     delete_product,
@@ -14,7 +15,6 @@ from database import (
     insert_product,
     open_database,
 )
-from inventory import LOW_STOCK_THRESHOLD
 from json_storage import load_json_items, save_products
 from product import Product
 

@@ -106,10 +106,9 @@ The suite covers the domain model, validation, database operations and constrain
 ```text
 main.py               Command-line interface (argparse)
 database.py           SQLite storage: table, constraints and one function per operation
-inventory.py          In-memory operations from v0.1, being replaced by database.py
 product.py            Product model and list validation
 validation.py         Data validation and text normalization
-json_storage.py       JSON persistence from v0.1, used by import and export
+json_storage.py       JSON files for import and export, with atomic saving
 tests/                Unit, integration and CLI tests
 ```
 

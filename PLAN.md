@@ -63,6 +63,8 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 | Dec 24 | Every command except `add` fails if the file does not exist (replaces the Dec 18 decision) | A mistyped path must not create an empty database or look like lost data |
 | Dec 24 | Low stock, total value and category filters run in SQL | Only the needed rows are read; Python does not build the whole inventory |
 | Dec 24 | `category_key` column instead of `LOWER(category)` | `LOWER` ignores accented letters and repeated spaces |
+| Dec 24 | In-memory functions from v0.1 (inventory.py) removed | Nothing used them after moving to SQL; they remain in the history and in the v0.1.0 tag |
+| Dec 24 | `insert_product` validates the product again | Attributes can be changed after creating it; SQLite would accept a stock of 2.5 |
 | Dec 24 | `export` asks before overwriting a file; `--yes` skips it | Never lose data without warning; same behavior as `delete` |
 | Dec 24 | `import` keeps the valid products and reports every skipped one, with exit code 1 if any was skipped | One bad item should not block the rest, and nothing is dropped silently |
 | Dec 24 | The CLI is kept after the web frontend, without new features beyond import/export and the recycle bin | Useful for backups and scripts; new work goes to the API |

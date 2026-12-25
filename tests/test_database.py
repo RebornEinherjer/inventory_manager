@@ -253,3 +253,30 @@ def test_get_products_by_category_rejects_empty_category(connection, category):
 def test_price_below_one_cent_is_rejected():
     with pytest.raises(ValueError, match="at least 0.01"):
         price_to_cents(0.001)
+
+
+@pytest.mark.parametrize("attribute, value, error, message", [
+    ("price", -100, ValueError, "Price must be greater than 0"),
+    ("stock", 2.5, TypeError, "Stock must be an integer"),
+    ("stock", -5, ValueError, "Stock must be 0 or greater"),
+    ("name", "", ValueError, "Name cannot be empty"),
+])
+def test_insert_product_rejects_product_made_invalid(
+    connection, attribute, value, error, message
+):
+    product = Product("Mouse", 10, 1, "Gamer")
+    setattr(product, attribute, value)
+
+    with pytest.raises(error, match=message):
+        insert_product(connection, product)
+
+    assert get_all_products(connection) == []
+
+
+def test_low_stock_default_threshold_is_three(connection):
+    insert_product(connection, Product("Mouse", 10, 3, "Gamer"))
+    insert_product(connection, Product("Monitor", 10, 4, "Gamer"))
+
+    products = get_low_stock_products(connection)
+
+    assert [product.name for product in products] == ["Mouse"]
