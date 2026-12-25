@@ -102,6 +102,16 @@ def get_low_stock_products(connection, threshold):
     return [row_to_product(row) for row in rows]
 
 
+def calculate_total_value(connection):
+    row = connection.execute(
+        "SELECT SUM(price_cents * stock) FROM products"
+    ).fetchone()
+    total_cents = row[0]
+    if total_cents is None:
+        return 0
+    return total_cents / 100
+
+
 def open_database(path):
     connection = sqlite3.connect(path)
     create_tables(connection)

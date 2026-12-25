@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 from database import (
+    calculate_total_value,
     change_stock,
     delete_product,
     get_all_products,
@@ -13,7 +14,6 @@ from database import (
 )
 from inventory import (
     LOW_STOCK_THRESHOLD,
-    calculate_total_value,
     filter_by_category,
 )
 from product import Product
@@ -57,8 +57,7 @@ def run_low_stock(connection, args):
 
 
 def run_total_value(connection):
-    products = get_all_products(connection)
-    value = calculate_total_value(products)
+    value = calculate_total_value(connection)
     print(f"Total inventory value: {value:.2f}")
     return 0
 

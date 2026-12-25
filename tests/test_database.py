@@ -2,6 +2,7 @@ import sqlite3
 
 import pytest
 from database import (
+    calculate_total_value,
     delete_product,
     change_stock,
     create_tables,
@@ -213,3 +214,17 @@ def test_get_low_stock_products_rejects_invalid_threshold(
 ):
     with pytest.raises(error, match=message):
         get_low_stock_products(connection, threshold)
+
+
+def test_calculate_total_value(connection, add_two_products):
+    assert calculate_total_value(connection) == 2190
+
+
+def test_calculate_total_value_is_exact(connection):
+    insert_product(connection, Product("Sticker", 0.10, 3, "Paper"))
+
+    assert calculate_total_value(connection) == 0.30
+
+
+def test_total_value_of_empty_inventory_is_zero(connection):
+    assert calculate_total_value(connection) == 0
