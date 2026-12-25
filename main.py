@@ -35,7 +35,7 @@ def run_trash(connection):
 
 
 def run_restore(connection, args):
-    product = restore_product(connection, args.name)
+    product = restore_product(connection, args.name, args.new_name)
     print(f"Restored: {format_product(product)}")
     return 0
 
@@ -234,6 +234,7 @@ def main(argv=None):
     # Command restore
     restore_parser = subparsers.add_parser("restore", parents=[common], help="Restore a deleted product from the recycle bin")
     restore_parser.add_argument("name")
+    restore_parser.add_argument("--as", dest="new_name", help="New name for the restored product")
 
     # Command arguments
     args = parser.parse_args(argv)

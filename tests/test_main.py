@@ -404,3 +404,21 @@ def test_restore_brings_product_back(capsys, route):
     assert code == 0
     assert "Mouse" in output.out
 
+def test_restore_as_new_name(capsys, route):
+    main(["add", "Mouse", "20", "5", "Gamer", "--file", str(route)])
+    main(["delete", "Mouse", "--yes", "--file", str(route)])
+    main(["add", "Mouse", "30", "1", "Gamer", "--file", str(route)])
+
+    code = main(["restore", "mouse", "--file", str(route)])
+    assert code == 1
+    assert "already exists" in capsys.readouterr().err
+
+    code = main(["restore", "mouse", "--as", "Old Mouse", "--file", str(route)])
+    assert code == 0
+    capsys.readouterr()
+
+    main(["list", "--file", str(route)])
+    assert capsys.readouterr().out == (
+        "Old Mouse | Gamer | price: 20.00 | stock: 5\n"
+        "Mouse | Gamer | price: 30.00 | stock: 1\n"
+    )
