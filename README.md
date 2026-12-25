@@ -1,7 +1,7 @@
 # Inventory Manager
 [![Tests](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml/badge.svg)](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml)
 
-**Status:** v0.1.0 released. v0.2 in progress: the CLI already runs on SQLite; the recycle bin is next. See [PLAN.md](PLAN.md).
+**Status:** v0.2.0 released: SQLite storage, JSON import/export and a recycle bin. Next: a REST API with FastAPI (v0.3). See [PLAN.md](PLAN.md).
 
 A command-line inventory management tool written in Python. It lets you track products, monitor stock levels and calculate inventory value, storing the data in a local SQLite database.
 
@@ -16,7 +16,9 @@ Built as a portfolio project to practice layered design, input validation, SQL s
 - **`search`** — Find a product by name.
 - **`filter`** — Display the products in a given category.
 - **`stock`** — Increase or decrease a product's stock quantity.
-- **`delete`** — Remove a product from the inventory.
+- **`delete`** — Move a product to the recycle bin.
+- **`trash`** — Show the deleted products, most recent first.
+- **`restore`** — Recover a deleted product, optionally under a new name (`--as`) if the old one is taken.
 - **`low-stock`** — Show products at or below a configurable stock threshold.
 - **`total-value`** — Calculate the total inventory value from product prices and stock quantities.
 - **`export`** — Save all products to a JSON file, asking before overwriting an existing one.
@@ -82,6 +84,12 @@ Total inventory value: 818.38
 $ python main.py delete "desk lamp"   # asks for confirmation; use --yes to skip it
 Delete Desk Lamp | Home | price: 34.00 | stock: 7? [y/N] y
 Deleted: Desk Lamp | Home | price: 34.00 | stock: 7
+
+$ python main.py trash
+Desk Lamp | Home | price: 34.00 | stock: 7
+
+$ python main.py restore "desk lamp"
+Restored: Desk Lamp | Home | price: 34.00 | stock: 7
 ```
 
 Errors are reported on standard error with a non-zero exit code:
@@ -119,12 +127,14 @@ The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in
 - **Layered design.** The CLI only parses arguments and displays results; `database.py` owns the SQL and `validation.py` the rules. Moving from JSON to SQLite changed where each command gets its data, not what the user sees, and the web API will reuse the same functions.
 - **Two lines of defense.** Python validates first and gives clear messages; the table constraints (`UNIQUE`, `CHECK`, `NOT NULL`) guarantee that invalid data is never stored, whatever code writes to it.
 - **One definition of "the same name".** A shared normalization function (case-insensitive, extra whitespace collapsed) produces the `name_key` and `category_key` columns, used for searching, filtering and duplicate detection. SQLite's own `LOWER` does not handle accented letters or repeated spaces.
+- **Deleting is reversible.** `delete` stores the deletion date instead of removing the row. A partial unique index (`WHERE deleted_at IS NULL`) keeps names unique among active products only, so a deleted name can be used again.
 - **The connection is a parameter.** Database functions receive an open connection instead of creating it, so tests use an in-memory database and the CLI a real file with the same code.
 - **Testable CLI.** `main()` receives its arguments and returns an exit code, so the CLI is tested directly with pytest (`capsys`, `monkeypatch`, `tmp_path`) without spawning processes.
 
 ## Roadmap
 
-- **v0.2** — SQLite storage (JSON kept for import/export), internal code translated to English, stricter product model, recycle bin for deleted products
+- **v0.2** (released) — SQLite storage, JSON import/export, recycle bin, internal code translated to English
+- **v0.2.1** — Stricter product model and a dedicated "not found" error
 - **v0.3** — REST API with FastAPI
 - **v0.4** — Web frontend
 

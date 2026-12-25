@@ -5,6 +5,10 @@ Validation in `Producto.__init__`, data integrity (duplicate prevention and atom
 product deletion, queries (low stock and total value), integration test,
 English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 
+## v0.2.0 (released Dec 25, 2026)
+SQLite storage with constraints and transactions, one query per operation, prices in cents,
+JSON import and export, recycle bin (delete, trash, restore) and all code in English.
+
 ## Status
 - [x] Git, .gitignore, pytest.ini, GitHub repository
 - [x] Shared `normalizar_texto` (collapses whitespace), used for searching and filtering
@@ -60,7 +64,7 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 | Dec 23 | Separate `id` as primary key | The name can change; future tables need a stable reference |
 | Dec 23 | Database functions receive the connection | Tests use `:memory:`; only the CLI opens a real file |
 | Dec 23 | Recycle bin confirmed for v0.2; accent-insensitive names moved to Later | Accents are an uncommon case and do not block anything |
-| Dec 24 | Every command except `add` fails if the file does not exist (replaces the Dec 18 decision) | A mistyped path must not create an empty database or look like lost data |
+| Dec 24 | Every command except `add` and `import` fails if the file does not exist (replaces the Dec 18 decision) | A mistyped path must not create an empty database or look like lost data |
 | Dec 24 | Low stock, total value and category filters run in SQL | Only the needed rows are read; Python does not build the whole inventory |
 | Dec 24 | `category_key` column instead of `LOWER(category)` | `LOWER` ignores accented letters and repeated spaces |
 | Dec 24 | In-memory functions from v0.1 (inventory.py) removed | Nothing used them after moving to SQL; they remain in the history and in the v0.1.0 tag |
@@ -68,6 +72,11 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 | Dec 24 | `export` asks before overwriting a file; `--yes` skips it | Never lose data without warning; same behavior as `delete` |
 | Dec 24 | `import` keeps the valid products and reports every skipped one, with exit code 1 if any was skipped | One bad item should not block the rest, and nothing is dropped silently |
 | Dec 24 | The CLI is kept after the web frontend, without new features beyond import/export and the recycle bin | Useful for backups and scripts; new work goes to the API |
+| Dec 25 | Deleting sets `deleted_at` instead of removing the row | Mistakes can be undone; the row keeps its `id` and data |
+| Dec 25 | Partial unique index on `name_key` for active products, instead of UNIQUE on the column | A deleted name can be used again, and the database still rejects active duplicates |
+| Dec 25 | `restore` recovers the most recently deleted product with that name | Several deleted products can share a name; the last one is the likeliest mistake |
+| Dec 25 | If the name is taken, `restore` fails and `--as` restores it under a new name | Nothing is overwritten and the user always has a way out |
+| Dec 25 | Stricter model, ProductNotFound and single validation in `from_dict` moved to v0.2.1 | Internal improvements that users do not notice; releasing first |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -78,11 +87,13 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 - [x] Migration of the existing JSON inventory with `import`
 - [x] Translate internal code to English (names, modules, docstrings, tests)
 - [x] Integer cents for prices
+- [x] Recycle bin to restore deleted products
+- [x] Error messages without "index 0" when validating a single product
+
+### v0.2.1 — Stricter model
 - Properties with setters or dataclasses
 - Avoid double validation in `from_dict`
 - Custom ProductNotFound exception
-- Recycle bin to restore deleted products
-- [x] Error messages without "index 0" when validating a single product
 
 ### v0.3 — REST API with FastAPI (1.5–2 weeks)
 - Endpoints for every inventory operation
