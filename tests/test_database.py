@@ -7,6 +7,7 @@ from database import (
     create_tables,
     delete_product,
     get_all_products,
+    get_deleted_products,
     get_low_stock_products,
     get_product,
     get_products_by_category,
@@ -329,3 +330,29 @@ def test_delete_keeps_the_row_in_the_table(connection):
     assert name == "Raton"
     assert deleted_at is not None
 
+def test_delete_does_not_change_older_deleted_products(connection):
+    insert_product(connection, Product("Raton", 150, 5, "Gamer"))
+    with connection:
+        connection.execute("UPDATE products SET deleted_at = '2026-11-25'")
+    insert_product(connection, Product("Raton", 180, 1, "Gamer"))
+
+    delete_product(connection, "Raton")
+
+    row = connection.execute("SELECT deleted_at FROM products ORDER BY id").fetchone()
+    assert row == ("2026-11-25",)
+
+
+def test_show_all_deleted_products(connection, add_two_products):
+    delete_product(connection, "Raton Logitech")
+    products = get_deleted_products(connection)
+    assert [product.name for product in products] == ["Raton Logitech"]
+
+
+def test_get_deleted_products_newest_first(connection, add_two_products):
+    sql_change = "UPDATE products SET deleted_at = ? WHERE name_key = ?"
+    connection.execute(sql_change, ("2026-12-24", "raton logitech"))
+    connection.execute(sql_change, ("2026-12-25", "teclado razer"))
+
+    products = get_deleted_products(connection)
+
+    assert [product.name for product in products] == ["Teclado Razer", "Raton Logitech"]

@@ -152,3 +152,10 @@ def open_database(path):
         connection.close()
         raise
     return connection
+
+
+def get_deleted_products(connection):
+    rows = connection.execute(
+        "SELECT name, price_cents, stock, category from products WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC, id DESC"
+    ).fetchall()
+    return [row_to_product(row) for row in rows]
