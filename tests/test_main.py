@@ -11,7 +11,7 @@ def route(tmp_path):
 
 def test_add_then_list_shows_product(route, capsys):
     # 1. Run "add", as if typed in the terminal
-    code = main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
+    code = main(["add", "Logitech Mouse", "180", "10", "Gamer", "--file", str(route)])
 
     # 2. Check the exit code and what was printed
     output = capsys.readouterr()
@@ -24,7 +24,7 @@ def test_add_then_list_shows_product(route, capsys):
 
     output = capsys.readouterr()
     assert code == 0
-    assert "Raton Logitech" in output.out
+    assert "Logitech Mouse" in output.out
 
 
 def test_missing_file_is_an_error_and_is_not_created(capsys, route):
@@ -37,14 +37,14 @@ def test_missing_file_is_an_error_and_is_not_created(capsys, route):
 
 
 def test_duplicate_add(capsys, route):
-    code = main(["add", "teclado razer", "180", "5", "Gamer", "--file", str(route)])
+    code = main(["add", "razer keyboard", "180", "5", "Gamer", "--file", str(route)])
 
     output = capsys.readouterr()
     assert code == 0
     assert "Added:" in output.out
     assert output.err == ""
     
-    code = main(["add", "Teclado Razer", "180", "5", "Gamer", "--file", str(route)])
+    code = main(["add", "Razer Keyboard", "180", "5", "Gamer", "--file", str(route)])
     output=capsys.readouterr()
     assert code == 1
     assert "already exists" in output.err   
@@ -54,21 +54,21 @@ def test_search_missing_product(capsys, route):
     main(["add", "Mouse", "20", "2", "Gamer", "--file", str(route)])
     capsys.readouterr()
 
-    code = main(["search", "teclado wooting", "--file", str(route)])
+    code = main(["search", "wooting keyboard", "--file", str(route)])
     output = capsys.readouterr()
     assert code == 1
     assert "not found" in output.err
 
 def test_delete_cancelled_keeps_product(route, capsys, monkeypatch):
     # Setup: create a product with the CLI itself
-    main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
+    main(["add", "Logitech Mouse", "180", "10", "Gamer", "--file", str(route)])
     capsys.readouterr()                      # discard what "add" printed
 
     # Replace input: when delete asks, "the user" answers "n"
     monkeypatch.setattr("builtins.input", lambda prompt: "n")
 
     # Action
-    code = main(["delete", "raton logitech", "--file", str(route)])
+    code = main(["delete", "logitech mouse", "--file", str(route)])
     output = capsys.readouterr()
 
     # Checks
@@ -78,15 +78,15 @@ def test_delete_cancelled_keeps_product(route, capsys, monkeypatch):
     # The product must still be in the inventory
     main(["list", "--file", str(route)])
     output = capsys.readouterr()
-    assert "Raton Logitech" in output.out
+    assert "Logitech Mouse" in output.out
 
 def test_delete_product(route, capsys, monkeypatch):
-    main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
+    main(["add", "Logitech Mouse", "180", "10", "Gamer", "--file", str(route)])
     capsys.readouterr()                      
 
     monkeypatch.setattr("builtins.input", lambda prompt: "y")
 
-    code = main(["delete", "raton logitech", "--file", str(route)])
+    code = main(["delete", "logitech mouse", "--file", str(route)])
     output = capsys.readouterr()
 
     assert code == 0
@@ -94,7 +94,7 @@ def test_delete_product(route, capsys, monkeypatch):
 
     main(["list", "--file", str(route)])
     output = capsys.readouterr()
-    assert "Raton Logitech" not in output.out
+    assert "Logitech Mouse" not in output.out
 
 
 def test_delete_yes_skips_confirmation(route, capsys, monkeypatch):
@@ -102,11 +102,11 @@ def test_delete_yes_skips_confirmation(route, capsys, monkeypatch):
     def input_cant_be_called(prompt):
         raise AssertionError("delete --yes should not ask for confirmation")
 
-    main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
+    main(["add", "Logitech Mouse", "180", "10", "Gamer", "--file", str(route)])
     capsys.readouterr()                      
 
     monkeypatch.setattr("builtins.input", input_cant_be_called)
-    code = main(["delete","--yes", "raton logitech", "--file", str(route)])
+    code = main(["delete","--yes", "logitech mouse", "--file", str(route)])
     output = capsys.readouterr()
 
     assert code == 0
@@ -114,13 +114,13 @@ def test_delete_yes_skips_confirmation(route, capsys, monkeypatch):
 
     main(["list", "--file", str(route)])
     output = capsys.readouterr()
-    assert "Raton Logitech" not in output.out
+    assert "Logitech Mouse" not in output.out
 
 def test_stock_changes_are_saved(route, capsys):
-    main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
+    main(["add", "Logitech Mouse", "180", "10", "Gamer", "--file", str(route)])
     capsys.readouterr()
 
-    code = main(["stock", "raton logitech", "2" ,"--file", str(route)])
+    code = main(["stock", "logitech mouse", "2" ,"--file", str(route)])
     output = capsys.readouterr()
     assert code == 0
     assert "Updated:" in output.out
@@ -130,17 +130,17 @@ def test_stock_changes_are_saved(route, capsys):
     assert "stock: 12" in output.out
 
 def test_stock_below_0_is_an_error(route, capsys):
-    main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
+    main(["add", "Logitech Mouse", "180", "10", "Gamer", "--file", str(route)])
     capsys.readouterr()
 
-    code = main(["stock", "raton logitech", "-12" ,"--file", str(route)])
+    code = main(["stock", "logitech mouse", "-12" ,"--file", str(route)])
     output = capsys.readouterr()
     assert code == 1
     assert "cannot be lower than 0" in output.err
 
 def test_total_value_has_2_decimals(capsys, route):
-    main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])
-    main(["add", "Auriculares Audezee", "300", "5", "Gamer", "--file", str(route)])
+    main(["add", "Logitech Mouse", "180", "10", "Gamer", "--file", str(route)])
+    main(["add", "Audeze Headphones", "300", "5", "Gamer", "--file", str(route)])
     capsys.readouterr()
 
     code = main(["total-value", "--file", str(route)]) #3300
@@ -369,7 +369,7 @@ def test_import_rejects_files_without_a_product_list(capsys, route, tmp_path, co
 
 
 def test_exported_file_can_be_imported_again(capsys, route, tmp_path):
-    main(["add", "Cámara", "19.99", "2", "Foto  Pro", "--file", str(route)])
+    main(["add", "Café Machine", "19.99", "2", "Home  Pro", "--file", str(route)])
     backup = tmp_path / "backup.json"
     other = tmp_path / "other.db"
     main(["export", str(backup), "--file", str(route)])
@@ -378,7 +378,7 @@ def test_exported_file_can_be_imported_again(capsys, route, tmp_path):
 
     main(["list", "--file", str(other)])
 
-    assert capsys.readouterr().out == "Cámara | Foto  Pro | price: 19.99 | stock: 2\n"
+    assert capsys.readouterr().out == "Café Machine | Home  Pro | price: 19.99 | stock: 2\n"
 
 
 def test_trash_shows_deleted_products(capsys, route):

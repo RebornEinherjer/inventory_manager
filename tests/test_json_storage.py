@@ -8,14 +8,14 @@ from product import Product
 
 @pytest.fixture
 def path(tmp_path):
-    return tmp_path / "productos.json"
+    return tmp_path / "products.json"
 
 
 @pytest.fixture
 def product_list():
     return [
-        Product("raton", 180, 5, "tecnologia"),
-        Product("teclado", 100, 10, "tecnologia")
+        Product("mouse", 180, 5, "technology"),
+        Product("keyboard", 100, 10, "technology")
     ]
 
 
@@ -39,7 +39,7 @@ def test_save_creates_file(path, product_list):
     assert content == [item.to_dict() for item in product_list]
 
 def test_save_rejects_duplicate_names(path):
-    data = [Product("raton", 180, 5, "tecnologia"), Product("  RatoN  ", 100, 10, "tecnologia")]
+    data = [Product("mouse", 180, 5, "technology"), Product("  MousE  ", 100, 10, "technology")]
     with pytest.raises(ValueError, match="Duplicate"):
         save_products(data, path)
     assert not path.exists()
@@ -50,7 +50,7 @@ def test_save_keeps_original_if_write_fails(monkeypatch, saved_file):
     original = load_json_items(path)
     original_path = Path(path)
     temporary_path = original_path.with_name(original_path.name + ".tmp")
-    other_products = [Product("Botella", 5, 20, "miscelanea")]
+    other_products = [Product("Bottle", 5, 20, "miscellaneous")]
     def failing_dump(*args, **kwargs):
         raise OSError("Simulated write failure")
     monkeypatch.setattr(json, "dump", failing_dump )
@@ -64,7 +64,7 @@ def test_save_keeps_original_if_replace_fails(monkeypatch, saved_file):
     original = load_json_items(path)
     original_path = Path(path)
     temporary_path = original_path.with_name(original_path.name + ".tmp")
-    other_products = [Product("Botella", 5, 20, "miscelanea")]
+    other_products = [Product("Bottle", 5, 20, "miscellaneous")]
     def failing_replace(*args, **kwargs):
         raise PermissionError("Simulated replace failure")
     monkeypatch.setattr(os, "replace", failing_replace)
@@ -76,7 +76,7 @@ def test_save_keeps_original_if_replace_fails(monkeypatch, saved_file):
 
 def test_save_rejects_items_that_are_not_products(path):
     with pytest.raises(TypeError, match="index 1 is not a Product"):
-        save_products([Product("raton", 180, 5, "tecnologia"), "teclado"], path)
+        save_products([Product("mouse", 180, 5, "technology"), "keyboard"], path)
     assert not path.exists()
 
 
@@ -92,14 +92,14 @@ def test_load_json_items_missing_file(path):
 
 
 def test_load_json_items_rejects_invalid_json(path):
-    path.write_text("hola", encoding="utf-8")
+    path.write_text("hello", encoding="utf-8")
 
     with pytest.raises(json.JSONDecodeError):
         load_json_items(path)
 
 
 def test_load_json_items_rejects_other_types(path):
-    path.write_text('{"nombre": "raton"}', encoding="utf-8")
+    path.write_text('{"nombre": "mouse"}', encoding="utf-8")
 
     with pytest.raises(TypeError, match="must contain a list"):
         load_json_items(path)

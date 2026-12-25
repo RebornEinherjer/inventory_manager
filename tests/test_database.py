@@ -30,8 +30,8 @@ def connection():
 @pytest.fixture
 def two_products():
     products = [
-        Product("Teclado Razer", 180, 8, "Gamer"),
-        Product("Raton Logitech", 150, 5, "Gamer"),
+        Product("Razer Keyboard", 180, 8, "Gamer"),
+        Product("Logitech Mouse", 150, 5, "Gamer"),
     ]
     return products
 
@@ -50,12 +50,12 @@ def test_new_table_is_empty(connection):
 def test_duplicate_name_is_rejected(connection):
     sql_insert = "INSERT INTO products (name, name_key, price_cents, stock, category, category_key) VALUES (?,?,?,?,?,?)"
     connection.execute(
-        sql_insert, ("Raton Logitech", "raton logitech", 15000, 5, "Gamer", "gamer")
+        sql_insert, ("Logitech Mouse", "logitech mouse", 15000, 5, "Gamer", "gamer")
     )
     with pytest.raises(sqlite3.IntegrityError, match="products.name_key"):
         connection.execute(
             sql_insert,
-            (" Raton logitech ", "raton logitech", 15000, 5, "Gamer", "gamer"),
+            (" Logitech mouse ", "logitech mouse", 15000, 5, "Gamer", "gamer"),
         )
     content = connection.execute("SELECT * from products")
     assert len(content.fetchall()) == 1
@@ -70,7 +70,7 @@ def test_invalid_numbers_are_rejected(connection, price_cents, stock, message):
     with pytest.raises(sqlite3.IntegrityError, match=message):
         connection.execute(
             sql_insert,
-            ("Raton Logitech", "raton logitech", price_cents, stock, "Gamer", "gamer"),
+            ("Logitech Mouse", "logitech mouse", price_cents, stock, "Gamer", "gamer"),
         )
 
 
@@ -87,18 +87,18 @@ def test_price_to_cents(value, expected):
 
 
 def test_insert_product(connection):
-    insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
+    insert_product(connection, Product("Logitech Mouse", 150, 5, "Gamer"))
     rows = connection.execute(
         "SELECT name, name_key, price_cents, stock, category FROM products"
     ).fetchall()
-    assert rows == [("Raton Logitech", "raton logitech", 15000, 5, "Gamer")]
+    assert rows == [("Logitech Mouse", "logitech mouse", 15000, 5, "Gamer")]
 
 
 def test_row_to_product():
-    row = ("Raton Logitech", 1999, 5, "Gamer")
+    row = ("Logitech Mouse", 1999, 5, "Gamer")
     product = row_to_product(row)
     assert product.to_dict() == {
-        "nombre": "Raton Logitech",
+        "nombre": "Logitech Mouse",
         "precio": 19.99,
         "stock": 5,
         "categoria": "Gamer",
@@ -108,16 +108,16 @@ def test_row_to_product():
 def test_get_all_products(connection, add_two_products):
     objects = get_all_products(connection)
     assert [item.to_dict() for item in objects] == [
-        {"nombre": "Teclado Razer", "precio": 180, "stock": 8, "categoria": "Gamer"},
-        {"nombre": "Raton Logitech", "precio": 150, "stock": 5, "categoria": "Gamer"},
+        {"nombre": "Razer Keyboard", "precio": 180, "stock": 8, "categoria": "Gamer"},
+        {"nombre": "Logitech Mouse", "precio": 150, "stock": 5, "categoria": "Gamer"},
     ]
 
 
 def test_get_product_ignores_case_and_spaces(connection, add_two_products):
-    wanted = get_product(connection, "  RATON  logitech ")
+    wanted = get_product(connection, "  LOGITECH  mouse ")
 
     assert wanted.to_dict() == {
-        "nombre": "Raton Logitech",
+        "nombre": "Logitech Mouse",
         "precio": 150,
         "stock": 5,
         "categoria": "Gamer",
@@ -137,18 +137,18 @@ def test_get_product_rejects_empty_name(connection, name):
 
 
 def test_change_stock(connection, add_two_products):
-    change_stock(connection, "Raton Logitech", 2)
-    changed = get_product(connection, "Raton Logitech")
+    change_stock(connection, "Logitech Mouse", 2)
+    changed = get_product(connection, "Logitech Mouse")
     assert changed.stock == 7
-    unchanged = get_product(connection, "Teclado Razer")
+    unchanged = get_product(connection, "Razer Keyboard")
     assert unchanged.stock == 8
 
 
 def test_change_stock_rejects_negative_result(connection, add_two_products):
     with pytest.raises(ValueError, match="cannot be lower than 0"):
-        change_stock(connection, "Raton Logitech", -6)
+        change_stock(connection, "Logitech Mouse", -6)
 
-    unchanged = get_product(connection, "Raton Logitech")
+    unchanged = get_product(connection, "Logitech Mouse")
     assert unchanged.stock == 5
 
 
@@ -156,8 +156,8 @@ def test_change_stock_rejects_negative_result(connection, add_two_products):
     "name, value, message, error",
     [
         ("Monitor", 5, "not found", ValueError),
-        ("Raton Logitech", 2.5, "Quantity must be an integer", TypeError),
-        ("Raton Logitech", True, "Quantity must be", TypeError),
+        ("Logitech Mouse", 2.5, "Quantity must be an integer", TypeError),
+        ("Logitech Mouse", True, "Quantity must be", TypeError),
     ],
 )
 def test_change_stock_rejects_invalid_input(
@@ -171,8 +171,8 @@ def test_delete_missing_product_is_rejected(connection, add_two_products):
         delete_product(connection, "Monitor")
 
 @pytest.mark.parametrize("name, deleted_name, remaining", [
-    ("  RATON  logitech ", "Raton Logitech", "Teclado Razer"),
-    ("Teclado Razer", "Teclado Razer", "Raton Logitech"),
+    ("  LOGITECH  mouse ", "Logitech Mouse", "Razer Keyboard"),
+    ("Razer Keyboard", "Razer Keyboard", "Logitech Mouse"),
 ])
 def test_delete_product(connection, add_two_products, name, deleted_name, remaining):
     deleted = delete_product(connection, name)
@@ -184,23 +184,23 @@ def test_delete_product(connection, add_two_products, name, deleted_name, remain
 def test_products_survive_reopening(tmp_path):
     path = tmp_path / "products.db"
     connection = open_database(path)
-    insert_product(connection, Product("Raton Logitech", 150, 5, "Gamer"))
+    insert_product(connection, Product("Logitech Mouse", 150, 5, "Gamer"))
     connection.close()
     connection = open_database(path)
     products = get_all_products(connection)
     connection.close()
-    assert [product.name for product in products] == ["Raton Logitech"]
+    assert [product.name for product in products] == ["Logitech Mouse"]
 
     
 def test_insert_product_rejects_duplicate(connection, add_two_products):
     with pytest.raises(ValueError, match="already exists"):
-        insert_product(connection, Product("  RATON  LOGITECH  ", 150, 5, "Gamer"))
+        insert_product(connection, Product("  LOGITECH  MOUSE  ", 150, 5, "Gamer"))
 
 
 @pytest.mark.parametrize("threshold, expected", [
     (4, []),
-    (5, ["Raton Logitech"]),
-    (8, ["Teclado Razer", "Raton Logitech"]),
+    (5, ["Logitech Mouse"]),
+    (8, ["Razer Keyboard", "Logitech Mouse"]),
 ])
 def test_get_low_stock_products(connection, add_two_products, threshold, expected):
     products = get_low_stock_products(connection, threshold)
@@ -235,11 +235,11 @@ def test_total_value_of_empty_inventory_is_zero(connection):
 
 
 def test_get_products_by_category_ignores_case_and_spaces(connection, add_two_products):
-    insert_product(connection, Product("Trípode", 40, 2, "CÁMARAS  Foto"))
+    insert_product(connection, Product("Coffee Grinder", 40, 2, "CAFÉ  Supplies"))
 
-    products = get_products_by_category(connection, " cámaras foto ")
+    products = get_products_by_category(connection, " café supplies ")
 
-    assert [product.name for product in products] == ["Trípode"]
+    assert [product.name for product in products] == ["Coffee Grinder"]
 
 
 def test_get_products_by_unknown_category_is_empty(connection, add_two_products):
@@ -290,8 +290,8 @@ def test_deleted_name_can_be_reused(connection):
         " (name, name_key, price_cents, stock, category, category_key, deleted_at)"
         " VALUES (?,?,?,?,?,?,?)"
     )
-    in_trash = ("Raton", "raton", 15000, 5, "Gamer", "gamer", "2026-12-25")
-    active = ("Raton", "raton", 18000, 3, "Gamer", "gamer", None)
+    in_trash = ("Mouse", "mouse", 15000, 5, "Gamer", "gamer", "2026-12-25")
+    active = ("Mouse", "mouse", 18000, 3, "Gamer", "gamer", None)
 
     connection.execute(sql_insert, in_trash)
     connection.execute(sql_insert, active)
@@ -300,83 +300,83 @@ def test_deleted_name_can_be_reused(connection):
     assert rows == [("2026-12-25",), (None,)]
 
 def test_deleted_products_are_ignored(connection):
-    insert_product(connection, Product("Raton", 150, 5, "Gamer"))
+    insert_product(connection, Product("Mouse", 150, 5, "Gamer"))
     with connection:
         connection.execute("UPDATE products SET deleted_at = '2026-12-25'")
 
     assert get_all_products(connection) == []
-    assert get_product(connection, "Raton") is None
+    assert get_product(connection, "Mouse") is None
     assert get_low_stock_products(connection, 10) == []
     assert get_products_by_category(connection, "Gamer") == []
     assert calculate_total_value(connection) == 0
 
 
 def test_change_stock_does_not_touch_deleted_products(connection):
-    insert_product(connection, Product("Raton", 150, 5, "Gamer"))
+    insert_product(connection, Product("Mouse", 150, 5, "Gamer"))
     with connection:
         connection.execute("UPDATE products SET deleted_at = '2026-12-25'")
-    insert_product(connection, Product("Raton", 180, 1, "Gamer"))
+    insert_product(connection, Product("Mouse", 180, 1, "Gamer"))
 
-    change_stock(connection, "Raton", 2)
+    change_stock(connection, "Mouse", 2)
 
     rows = connection.execute("SELECT stock FROM products ORDER BY id").fetchall()
     assert rows == [(5,), (3,)]
 
 
 def test_delete_keeps_the_row_in_the_table(connection):
-    insert_product(connection, Product("Raton", 150, 5, "Gamer"))
-    delete_product(connection, "Raton")
+    insert_product(connection, Product("Mouse", 150, 5, "Gamer"))
+    delete_product(connection, "Mouse")
     row = connection.execute("SELECT name, deleted_at FROM products").fetchone()
     name, deleted_at = row
-    assert name == "Raton"
+    assert name == "Mouse"
     assert deleted_at is not None
 
 def test_delete_does_not_change_older_deleted_products(connection):
-    insert_product(connection, Product("Raton", 150, 5, "Gamer"))
+    insert_product(connection, Product("Mouse", 150, 5, "Gamer"))
     with connection:
         connection.execute("UPDATE products SET deleted_at = '2026-11-25'")
-    insert_product(connection, Product("Raton", 180, 1, "Gamer"))
+    insert_product(connection, Product("Mouse", 180, 1, "Gamer"))
 
-    delete_product(connection, "Raton")
+    delete_product(connection, "Mouse")
 
     row = connection.execute("SELECT deleted_at FROM products ORDER BY id").fetchone()
     assert row == ("2026-11-25",)
 
 
 def test_show_all_deleted_products(connection, add_two_products):
-    delete_product(connection, "Raton Logitech")
+    delete_product(connection, "Logitech Mouse")
     products = get_deleted_products(connection)
-    assert [product.name for product in products] == ["Raton Logitech"]
+    assert [product.name for product in products] == ["Logitech Mouse"]
 
 
 def test_get_deleted_products_newest_first(connection, add_two_products):
     sql_change = "UPDATE products SET deleted_at = ? WHERE name_key = ?"
-    connection.execute(sql_change, ("2026-12-24", "raton logitech"))
-    connection.execute(sql_change, ("2026-12-25", "teclado razer"))
+    connection.execute(sql_change, ("2026-12-24", "logitech mouse"))
+    connection.execute(sql_change, ("2026-12-25", "razer keyboard"))
 
     products = get_deleted_products(connection)
 
-    assert [product.name for product in products] == ["Teclado Razer", "Raton Logitech"]
+    assert [product.name for product in products] == ["Razer Keyboard", "Logitech Mouse"]
 
 
 def test_restore_recovers_the_last_deleted(connection):
     sql_change = "UPDATE products SET deleted_at = ? WHERE deleted_at IS NULL"
-    insert_product(connection, Product("Raton", 20, 1, "Gamer"))
+    insert_product(connection, Product("Mouse", 20, 1, "Gamer"))
     connection.execute(sql_change, ("2026-12-25",))
-    insert_product(connection, Product("Raton", 10, 1, "Gamer"))
+    insert_product(connection, Product("Mouse", 10, 1, "Gamer"))
     connection.execute(sql_change, ("2026-12-24",))
 
-    restored = restore_product(connection, "Raton")
+    restored = restore_product(connection, "Mouse")
 
     assert restored.price == 20
     assert len(get_deleted_products(connection)) == 1
 
 
 def test_restore_product(connection, add_two_products):
-    delete_product(connection, "Raton Logitech")
-    restored = restore_product(connection, "Raton Logitech")
-    assert restored.name == "Raton Logitech"
-    assert get_product(connection, "Raton Logitech") is not None
+    delete_product(connection, "Logitech Mouse")
+    restored = restore_product(connection, "Logitech Mouse")
+    assert restored.name == "Logitech Mouse"
+    assert get_product(connection, "Logitech Mouse") is not None
     assert get_deleted_products(connection) == []
 
 
@@ -386,10 +386,10 @@ def test_restore_rejects_missing_product(connection):
 
 
 def test_restore_rejects_name_in_use(connection, add_two_products):
-    delete_product(connection, "Raton Logitech")
-    insert_product(connection, Product("Raton Logitech", 150, 20, "Gamer"))
+    delete_product(connection, "Logitech Mouse")
+    insert_product(connection, Product("Logitech Mouse", 150, 20, "Gamer"))
     with pytest.raises(ValueError, match="already exists"):
-        restore_product(connection, "Raton Logitech")
+        restore_product(connection, "Logitech Mouse")
     deleted = get_deleted_products(connection)
-    assert [product.name for product in deleted] == ["Raton Logitech"]
+    assert [product.name for product in deleted] == ["Logitech Mouse"]
     

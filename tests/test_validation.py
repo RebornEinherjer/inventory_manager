@@ -6,22 +6,22 @@ from validation import validate_products as validate
 
 valid_products = [
     {
-        "nombre": "Raton",
+        "nombre": "Mouse",
         "precio": 180,
         "stock": 10,
-        "categoria": "electronica"
+        "categoria": "electronics"
     },
     {
-        "nombre": "Teclado",
+        "nombre": "Keyboard",
         "precio": 250,
         "stock": 5,
-        "categoria": "electronica"
+        "categoria": "electronics"
     },
     {
-        "nombre": "Cuaderno",
+        "nombre": "Notebook",
         "precio": 15.50,
         "stock": 0,
-        "categoria": "papeleria"
+        "categoria": "stationery"
     }
 ]
 
@@ -35,7 +35,7 @@ def products_copy():
 def test_validate_accepts_valid_products(products_copy):
     assert validate(products_copy) is True
 
-@pytest.mark.parametrize("value", [None, {"Hola": "si"}, "hola", 1])
+@pytest.mark.parametrize("value", [None, {"Hello": "yes"}, "hello", 1])
 def test_validate_rejects_invalid_containers(value):
     with pytest.raises(TypeError):
         validate(value)
@@ -44,15 +44,15 @@ def test_validate_rejects_invalid_containers(value):
 # 2. Data structure
 
 def test_validate_rejects_non_dictionary_item(products_copy):
-    products_copy[1] = ["Teclado", 250, 5, "electronica"]
+    products_copy[1] = ["Keyboard", 250, 5, "electronics"]
 
     with pytest.raises(TypeError):
         validate(products_copy)
 
 
 @pytest.mark.parametrize("field, exception", [
-    ("marca", ValueError),
-    ("peso", ValueError)
+    ("brand", ValueError),
+    ("weight", ValueError)
 ])
 def test_validate_rejects_unknown_key(products_copy, field, exception):
     products_copy[2][field] = "HP"
@@ -137,13 +137,13 @@ def test_invalid_stock(products_copy, value, exception):
 
 # 7. Text normalization
 
-@pytest.mark.parametrize("text, expected", [("RATON", "raton"), ("  TeClaDO", "teclado"), ("casa", "casa"), (" Perro ", "perro" ),
-("Raton   Logitech", "raton logitech")])                                         
+@pytest.mark.parametrize("text, expected", [("MOUSE", "mouse"), ("  KeYbOaRD", "keyboard"), ("house", "house"), (" Dog ", "dog" ),
+("Logitech   Mouse", "logitech mouse")])                                         
 def test_normalize_text(text, expected):
     normalized = normalize(text)
     assert normalized == expected
 
-@pytest.mark.parametrize("value", [123, True, None, b"RATON"])
+@pytest.mark.parametrize("value", [123, True, None, b"MOUSE"])
 def test_normalize_rejects_non_strings(value):
     with pytest.raises(TypeError):
         normalize(value)

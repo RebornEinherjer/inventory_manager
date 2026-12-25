@@ -169,11 +169,11 @@ def restore_product(connection, name):
     row = connection.execute(
     "Select id FROM products WHERE name_key = ? AND deleted_at IS NOT NULL"
     " ORDER BY deleted_at DESC, id DESC LIMIT 1",
-    (normalize(name), ),    # 1. busca el id en la papelera
+    (normalize(name), ),
     ).fetchone()
     if row is None:
         raise ValueError(f"Product {name!r} not found in the recycle bin")
 
     with connection:
-        connection.execute("UPDATE products SET deleted_at = NULL WHERE id = ?", (row[0],))              # 2. vacía deleted_at de esa fila
+        connection.execute("UPDATE products SET deleted_at = NULL WHERE id = ?", (row[0],))
     return get_product(connection, name)
