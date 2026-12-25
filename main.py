@@ -1,4 +1,5 @@
 import argparse
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -166,7 +167,11 @@ def main(argv=None):
     if args.command != "add" and not Path(args.file).exists():
         print(f"Error: No inventory file found at {args.file}", file=sys.stderr)
         return 1
-    connection = open_database(args.file)
+    try:
+        connection = open_database(args.file)
+    except sqlite3.Error as error:
+        print(f"Error: Could not open {args.file}: {error}", file=sys.stderr)
+        return 1
     try:
         if args.command == "list":
             return run_list(connection)
@@ -185,7 +190,7 @@ def main(argv=None):
         elif args.command == "delete":
             return run_delete(connection, args)
 
-    except (ValueError, TypeError, OSError) as error:
+    except (ValueError, TypeError, OSError, sqlite3.Error) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     finally:

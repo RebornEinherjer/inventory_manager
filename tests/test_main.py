@@ -227,3 +227,23 @@ def test_low_stock_empty_message_says_at_or_below(capsys, route):
 
     assert code == 0
     assert "at or below" in output.out
+
+
+def test_file_that_is_not_a_database_is_an_error(capsys, tmp_path):
+    path = tmp_path / "inventario.json"
+    path.write_text("[]", encoding="utf-8")
+
+    code = main(["list", "--file", str(path)])
+    output = capsys.readouterr()
+
+    assert code == 1
+    assert "Could not open" in output.err
+    assert path.read_text(encoding="utf-8") == "[]"
+
+
+def test_price_below_one_cent_is_an_error(capsys, route):
+    code = main(["add", "Sticker", "0.001", "1", "Paper", "--file", str(route)])
+    output = capsys.readouterr()
+
+    assert code == 1
+    assert "at least 0.01" in output.err

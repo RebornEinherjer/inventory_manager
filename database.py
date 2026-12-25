@@ -18,7 +18,10 @@ def create_tables(connection):
 
 
 def price_to_cents(price):
-    return round(price * 100)
+    cents = round(price * 100)
+    if cents < 1:
+        raise ValueError("Price must be at least 0.01")
+    return cents
 
 
 def insert_product(connection, product):
@@ -132,5 +135,9 @@ def calculate_total_value(connection):
 
 def open_database(path):
     connection = sqlite3.connect(path)
-    create_tables(connection)
+    try:
+        create_tables(connection)
+    except sqlite3.Error:
+        connection.close()
+        raise
     return connection

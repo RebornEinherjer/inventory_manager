@@ -248,3 +248,8 @@ def test_get_products_by_unknown_category_is_empty(connection, add_two_products)
 def test_get_products_by_category_rejects_empty_category(connection, category):
     with pytest.raises(ValueError, match="Category cannot be empty"):
         get_products_by_category(connection, category)
+
+
+def test_price_below_one_cent_is_rejected():
+    with pytest.raises(ValueError, match="at least 0.01"):
+        price_to_cents(0.001)
