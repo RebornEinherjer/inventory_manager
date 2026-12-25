@@ -280,3 +280,19 @@ def test_low_stock_default_threshold_is_three(connection):
     products = get_low_stock_products(connection)
 
     assert [product.name for product in products] == ["Mouse"]
+    
+
+def test_deleted_name_can_be_reused(connection):
+    sql_insert = (
+        "INSERT INTO products"
+        " (name, name_key, price_cents, stock, category, category_key, deleted_at)"
+        " VALUES (?,?,?,?,?,?,?)"
+    )
+    in_trash = ("Raton", "raton", 15000, 5, "Gamer", "gamer", "2026-12-25")
+    active = ("Raton", "raton", 18000, 3, "Gamer", "gamer", None)
+
+    connection.execute(sql_insert, in_trash)
+    connection.execute(sql_insert, active)
+
+    rows = connection.execute("SELECT deleted_at FROM products ORDER BY id").fetchall()
+    assert rows == [("2026-12-25",), (None,)]
