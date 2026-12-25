@@ -5,7 +5,7 @@ from main import main
 
 @pytest.fixture
 def route(tmp_path):
-    return tmp_path / "inventario.json"
+    return tmp_path / "inventory.db"
 
 
 def test_add_then_list_shows_product(route, capsys):
@@ -26,13 +26,14 @@ def test_add_then_list_shows_product(route, capsys):
     assert "Raton Logitech" in output.out
 
 
-def test_list_with_missing_file(capsys, route):
+def test_missing_file_is_an_error_and_is_not_created(capsys, route):
     code = main(["list", "--file", str(route)])
-    output =capsys.readouterr()
+    output = capsys.readouterr()
 
-    assert code == 0
-    assert "Inventory is empty" in output.out
+    assert code == 1
     assert "No inventory file found" in output.err
+    assert not route.exists()
+
 
 def test_duplicate_add(capsys, route):
     code = main(["add", "teclado razer", "180", "5", "Gamer", "--file", str(route)])
@@ -49,6 +50,9 @@ def test_duplicate_add(capsys, route):
 
 
 def test_search_missing_product(capsys, route):
+    main(["add", "Mouse", "20", "2", "Gamer", "--file", str(route)])
+    capsys.readouterr()
+
     code = main(["search", "teclado wooting", "--file", str(route)])
     output = capsys.readouterr()
     assert code == 1
@@ -131,7 +135,7 @@ def test_stock_below_0_is_an_error(route, capsys):
     code = main(["stock", "raton logitech", "-12" ,"--file", str(route)])
     output = capsys.readouterr()
     assert code == 1
-    assert "below 0" in output.err
+    assert "cannot be lower than 0" in output.err
 
 def test_total_value_has_2_decimals(capsys, route):
     main(["add", "Raton Logitech", "180", "10", "Gamer", "--file", str(route)])

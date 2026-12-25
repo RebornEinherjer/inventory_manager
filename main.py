@@ -1,17 +1,21 @@
 import argparse
 import sys
+from pathlib import Path
 
+from database import (
+    change_stock,
+    delete_product,
+    get_all_products,
+    get_product,
+    insert_product,
+    open_database,
+)
 from inventory import (
     LOW_STOCK_THRESHOLD,
-    add_product,
     calculate_total_value,
-    delete_product,
     filter_by_category,
-    find_product,
     get_low_stock_products,
-    update_stock,
 )
-from json_storage import load_products_from_json, save_products
 from product import Product
 
 
@@ -19,22 +23,8 @@ def format_product(product):
     return f"{product.name} | {product.category} | price: {product.price:.2f} | stock: {product.stock}"
 
 
-def load_products(path, warn=True):
-    try:
-        products = load_products_from_json(path)
-    except FileNotFoundError:
-        if warn:
-            print(
-                f"No inventory file found at {path}. Showing an empty inventory.",
-                file=sys.stderr,
-            )
-        products = []
-    return products
-
-
-def run_delete(args):
-    products = load_products(args.file)
-    product = find_product(products, args.name)
+def run_delete(connection, args):
+    product = get_product(connection, args.name)
     if product is None:
         raise ValueError(f"Product {args.name!r} not found")
 
@@ -44,25 +34,20 @@ def run_delete(args):
             print("Cancelled.")
             return 0
 
-    delete_product(products, args.name)
-    save_products(products, args.file)
+    delete_product(connection, args.name)
     print(f"Deleted: {format_product(product)}")
     return 0
 
-def run_stock(args):    
-    products = load_products(args.file)
-    to_update = find_product(products, args.name)
-    if to_update is None:
-        raise ValueError(f"Product {args.name!r} not found.")
-    update_stock(to_update, args.quantity)
-    save_products(products, args.file)
-    print(f"Updated: {format_product(to_update)}")
 
+def run_stock(connection, args):
+    change_stock(connection, args.name, args.quantity)
+    product = get_product(connection, args.name)
+    print(f"Updated: {format_product(product)}")
     return 0
 
 
-def run_low_stock(args):
-    products = load_products(args.file)
+def run_low_stock(connection, args):
+    products = get_all_products(connection)
     low_stock = get_low_stock_products(products, args.threshold)
     if not low_stock:
         print("There are no products with stock at or below the threshold in the inventory")
@@ -71,15 +56,16 @@ def run_low_stock(args):
             print(format_product(product))
     return 0
 
-def run_total_value(args):
-    products = load_products(args.file)
+
+def run_total_value(connection):
+    products = get_all_products(connection)
     value = calculate_total_value(products)
     print(f"Total inventory value: {value:.2f}")
     return 0
 
 
-def run_filter(args):
-    products = load_products(args.file)
+def run_filter(connection, args):
+    products = get_all_products(connection)
     filtered_list = filter_by_category(products, args.category)
     if not filtered_list:
         print(
@@ -91,17 +77,16 @@ def run_filter(args):
     return 0
 
 
-def run_search(args):
-    products = load_products(args.file)
-    searched_product = find_product(products, args.name)
+def run_search(connection, args):
+    searched_product = get_product(connection, args.name)
     if searched_product is None:
         raise ValueError(f"Product {args.name!r} not found")
     print(format_product(searched_product))
     return 0
 
 
-def run_list(args):
-    products = load_products(args.file)
+def run_list(connection):
+    products = get_all_products(connection)
     if not products:
         print("Inventory is empty.")
     for product in products:
@@ -109,11 +94,9 @@ def run_list(args):
     return 0
 
 
-def run_add(args):
-    products = load_products(args.file, warn=False)
+def run_add(connection, args):
     product = Product(args.name, args.price, args.stock, args.category)
-    add_product(products, product)
-    save_products(products, args.file)
+    insert_product(connection, product)
     print(f"Added: {format_product(product)}")
     return 0
 
@@ -121,11 +104,11 @@ def run_add(args):
 def main(argv=None):
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
-        "--file", default="inventario.json", help="Path to the inventory JSON file"
+        "--file", default="inventory.db", help="Path to the inventory database file"
     )
 
     parser = argparse.ArgumentParser(
-        description="Manage a product inventory stored in a JSON file"
+        description="Manage a product inventory stored in a SQLite database"
     )
     # Command list
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -185,27 +168,33 @@ def main(argv=None):
     delete_parser.add_argument("--yes", action="store_true", help="Delete without asking for confirmation")
     # Command arguments
     args = parser.parse_args(argv)
+    if args.command != "add" and not Path(args.file).exists():
+        print(f"Error: No inventory file found at {args.file}", file=sys.stderr)
+        return 1
+    connection = open_database(args.file)
     try:
         if args.command == "list":
-            return run_list(args)
+            return run_list(connection)
         elif args.command == "add":
-            return run_add(args)
+            return run_add(connection, args)
         elif args.command == "search":
-            return run_search(args)
+            return run_search(connection, args)
         elif args.command == "filter":
-            return run_filter(args)
+            return run_filter(connection, args)
         elif args.command == "low-stock":
-            return run_low_stock(args)
+            return run_low_stock(connection, args)
         elif args.command == "total-value":
-            return run_total_value(args)
+            return run_total_value(connection)
         elif args.command == "stock":
-            return run_stock(args)
+            return run_stock(connection, args)
         elif args.command == "delete":
-            return run_delete(args)
+            return run_delete(connection, args)
 
     except (ValueError, TypeError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
+    finally:
+        connection.close()
 
 
 if __name__ == "__main__":
