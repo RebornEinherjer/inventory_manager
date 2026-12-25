@@ -159,3 +159,21 @@ def get_deleted_products(connection):
         "SELECT name, price_cents, stock, category from products WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC, id DESC"
     ).fetchall()
     return [row_to_product(row) for row in rows]
+
+
+def restore_product(connection, name):
+    existing = get_product(connection, name)
+    if existing is not None:
+        raise ValueError(f"A product named {existing.name!r} already exists")
+
+    row = connection.execute(
+    "Select id FROM products WHERE name_key = ? AND deleted_at IS NOT NULL"
+    " ORDER BY deleted_at DESC, id DESC LIMIT 1",
+    (normalize(name), ),    # 1. busca el id en la papelera
+    ).fetchone()
+    if row is None:
+        raise ValueError(f"Product {name!r} not found in the recycle bin")
+
+    with connection:
+        connection.execute("UPDATE products SET deleted_at = NULL WHERE id = ?", (row[0],))              # 2. vacía deleted_at de esa fila
+    return get_product(connection, name)

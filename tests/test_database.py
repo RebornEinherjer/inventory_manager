@@ -14,6 +14,7 @@ from database import (
     insert_product,
     open_database,
     price_to_cents,
+    restore_product,
     row_to_product,
 )
 from product import Product
@@ -356,3 +357,39 @@ def test_get_deleted_products_newest_first(connection, add_two_products):
     products = get_deleted_products(connection)
 
     assert [product.name for product in products] == ["Teclado Razer", "Raton Logitech"]
+
+
+def test_restore_recovers_the_last_deleted(connection):
+    sql_change = "UPDATE products SET deleted_at = ? WHERE deleted_at IS NULL"
+    insert_product(connection, Product("Raton", 20, 1, "Gamer"))
+    connection.execute(sql_change, ("2026-12-25",))
+    insert_product(connection, Product("Raton", 10, 1, "Gamer"))
+    connection.execute(sql_change, ("2026-12-24",))
+
+    restored = restore_product(connection, "Raton")
+
+    assert restored.price == 20
+    assert len(get_deleted_products(connection)) == 1
+
+
+def test_restore_product(connection, add_two_products):
+    delete_product(connection, "Raton Logitech")
+    restored = restore_product(connection, "Raton Logitech")
+    assert restored.name == "Raton Logitech"
+    assert get_product(connection, "Raton Logitech") is not None
+    assert get_deleted_products(connection) == []
+
+
+def test_restore_rejects_missing_product(connection):
+    with pytest.raises(ValueError, match="recycle bin"):
+        restore_product(connection, "Monitor")
+
+
+def test_restore_rejects_name_in_use(connection, add_two_products):
+    delete_product(connection, "Raton Logitech")
+    insert_product(connection, Product("Raton Logitech", 150, 20, "Gamer"))
+    with pytest.raises(ValueError, match="already exists"):
+        restore_product(connection, "Raton Logitech")
+    deleted = get_deleted_products(connection)
+    assert [product.name for product in deleted] == ["Raton Logitech"]
+    
