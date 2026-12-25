@@ -65,7 +65,7 @@ def row_to_product(row):
 
 def get_all_products(connection):
     rows = connection.execute(
-        "SELECT name, price_cents, stock, category from products ORDER BY id"
+        "SELECT name, price_cents, stock, category from products WHERE deleted_at IS NULL ORDER BY id"
     ).fetchall()
     return [row_to_product(row) for row in rows]
 
@@ -75,7 +75,7 @@ def get_product(connection, name):
     if not normalized:
         raise ValueError("Product name cannot be empty")
     row = connection.execute(
-        "Select name, price_cents, stock, category from products WHERE name_key = ?",
+        "Select name, price_cents, stock, category from products WHERE name_key = ? AND deleted_at IS NULL",
         (normalized,),
     ).fetchone()
     if row is None:
@@ -91,7 +91,7 @@ def change_stock(connection, name, quantity):
         new_stock = to_change.stock + quantity
         if new_stock < 0:
             raise ValueError("The stock cannot be lower than 0")
-        sql_change = "UPDATE products SET stock = stock + ? WHERE name_key = ?"
+        sql_change = "UPDATE products SET stock = stock + ? WHERE name_key = ? AND deleted_at IS NULL"
         with connection:
             connection.execute(sql_change, (quantity, normalize(name)))
     else:
@@ -116,7 +116,7 @@ def get_low_stock_products(connection, threshold=LOW_STOCK_THRESHOLD):
         raise ValueError("Threshold must be 0 or greater")
     rows = connection.execute(
         "SELECT name, price_cents, stock, category FROM products"
-        " WHERE stock <= ? ORDER BY id",
+        " WHERE stock <= ? AND deleted_at IS NULL ORDER BY id",
         (threshold,),
     ).fetchall()
     return [row_to_product(row) for row in rows]
@@ -128,7 +128,7 @@ def get_products_by_category(connection, category):
         raise ValueError("Category cannot be empty")
     rows = connection.execute(
         "SELECT name, price_cents, stock, category FROM products"
-        " WHERE category_key = ? ORDER BY id",
+        " WHERE category_key = ? AND deleted_at IS NULL ORDER BY id",
         (category_key,),
     ).fetchall()
     return [row_to_product(row) for row in rows]
@@ -136,7 +136,7 @@ def get_products_by_category(connection, category):
 
 def calculate_total_value(connection):
     row = connection.execute(
-        "SELECT SUM(price_cents * stock) FROM products"
+        "SELECT SUM(price_cents * stock) FROM products WHERE deleted_at IS NULL"
     ).fetchone()
     total_cents = row[0]
     if total_cents is None:
