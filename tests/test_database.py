@@ -6,6 +6,7 @@ from database import (
     change_stock,
     create_tables,
     get_all_products,
+    get_low_stock_products,
     get_product,
     insert_product,
     price_to_cents,
@@ -191,5 +192,24 @@ def test_insert_product_rejects_duplicate(connection, add_two_products):
         insert_product(connection, Product("  RATON  LOGITECH  ", 150, 5, "Gamer"))
 
 
+@pytest.mark.parametrize("threshold, expected", [
+    (4, []),
+    (5, ["Raton Logitech"]),
+    (8, ["Teclado Razer", "Raton Logitech"]),
+])
+def test_get_low_stock_products(connection, add_two_products, threshold, expected):
+    products = get_low_stock_products(connection, threshold)
 
-    
+    assert [product.name for product in products] == expected
+
+
+@pytest.mark.parametrize("threshold, error, message", [
+    (-1, ValueError, "0 or greater"),
+    (2.5, TypeError, "must be an integer"),
+    (True, TypeError, "must be an integer"),
+])
+def test_get_low_stock_products_rejects_invalid_threshold(
+    connection, threshold, error, message
+):
+    with pytest.raises(error, match=message):
+        get_low_stock_products(connection, threshold)

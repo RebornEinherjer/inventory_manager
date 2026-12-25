@@ -6,6 +6,7 @@ from database import (
     change_stock,
     delete_product,
     get_all_products,
+    get_low_stock_products,
     get_product,
     insert_product,
     open_database,
@@ -14,7 +15,6 @@ from inventory import (
     LOW_STOCK_THRESHOLD,
     calculate_total_value,
     filter_by_category,
-    get_low_stock_products,
 )
 from product import Product
 
@@ -47,8 +47,7 @@ def run_stock(connection, args):
 
 
 def run_low_stock(connection, args):
-    products = get_all_products(connection)
-    low_stock = get_low_stock_products(products, args.threshold)
+    low_stock = get_low_stock_products(connection, args.threshold)
     if not low_stock:
         print("There are no products with stock at or below the threshold in the inventory")
     else:

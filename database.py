@@ -89,6 +89,19 @@ def delete_product(connection, name):
     return to_delete
 
 
+def get_low_stock_products(connection, threshold):
+    if not isinstance(threshold, int) or isinstance(threshold, bool):
+        raise TypeError("Threshold must be an integer")
+    if threshold < 0:
+        raise ValueError("Threshold must be 0 or greater")
+    rows = connection.execute(
+        "SELECT name, price_cents, stock, category FROM products"
+        " WHERE stock <= ? ORDER BY id",
+        (threshold,),
+    ).fetchall()
+    return [row_to_product(row) for row in rows]
+
+
 def open_database(path):
     connection = sqlite3.connect(path)
     create_tables(connection)
