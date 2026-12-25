@@ -9,11 +9,13 @@ from database import (
     change_stock,
     delete_product,
     get_all_products,
+    get_deleted_products,
     get_low_stock_products,
     get_product,
     get_products_by_category,
     insert_product,
     open_database,
+    restore_product,
 )
 from json_storage import load_json_items, save_products
 from product import Product
@@ -21,6 +23,21 @@ from product import Product
 
 def format_product(product):
     return f"{product.name} | {product.category} | price: {product.price:.2f} | stock: {product.stock}"
+
+
+def run_trash(connection):
+    products = get_deleted_products(connection)
+    if not products:
+        print("Recycle bin is empty.")
+    for product in products:
+        print(format_product(product))
+    return 0
+
+
+def run_restore(connection, args):
+    product = restore_product(connection, args.name)
+    print(f"Restored: {format_product(product)}")
+    return 0
 
 
 def run_delete(connection, args):
@@ -211,6 +228,13 @@ def main(argv=None):
         help="Import products from a JSON file, skipping the ones that are not valid",
     )
     import_parser.add_argument("path", help="Path of the JSON file to read")
+    # Command trash
+    subparsers.add_parser("trash", parents=[common], help="Show deleted products")
+
+    # Command restore
+    restore_parser = subparsers.add_parser("restore", parents=[common], help="Restore a deleted product from the recycle bin")
+    restore_parser.add_argument("name")
+
     # Command arguments
     args = parser.parse_args(argv)
     if args.command == "import" and not Path(args.path).exists():
@@ -245,6 +269,10 @@ def main(argv=None):
             return run_export(connection, args)
         elif args.command == "import":
             return run_import(connection, args)
+        elif args.command == "restore":
+            return run_restore(connection, args)
+        elif args.command == "trash":
+            return run_trash(connection)
 
     except (ValueError, TypeError, OSError, sqlite3.Error) as error:
         print(f"Error: {error}", file=sys.stderr)

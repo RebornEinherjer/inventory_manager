@@ -379,3 +379,28 @@ def test_exported_file_can_be_imported_again(capsys, route, tmp_path):
     main(["list", "--file", str(other)])
 
     assert capsys.readouterr().out == "Cámara | Foto  Pro | price: 19.99 | stock: 2\n"
+
+
+def test_trash_shows_deleted_products(capsys, route):
+    main(["add", "Mouse", "20", "2", "Gamer", "--file", str(route)])
+    main(["add", "Keyboard", "50", "3", "Gamer", "--file", str(route)])
+    main(["delete", "Mouse", "--yes", "--file", str(route)])                                  
+    capsys.readouterr()
+
+    code = main(["trash", "--file", str(route)])
+    output = capsys.readouterr()
+    assert code == 0
+    assert "Mouse" in output.out 
+    assert "Keyboard" not in output.out 
+
+
+def test_restore_brings_product_back(capsys, route):
+    main(["add", "Mouse", "20", "2", "Gamer", "--file", str(route)])
+    main(["delete", "Mouse", "--yes", "--file", str(route)])
+    main(["restore", "Mouse", "--file", str(route)])
+    capsys.readouterr()
+    code = main(["list", "--file", str(route)])
+    output = capsys.readouterr()
+    assert code == 0
+    assert "Mouse" in output.out
+
