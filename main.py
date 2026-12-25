@@ -15,6 +15,7 @@ from database import (
     open_database,
 )
 from inventory import LOW_STOCK_THRESHOLD
+from json_storage import save_products
 from product import Product
 
 
@@ -97,6 +98,23 @@ def run_add(connection, args):
     return 0
 
 
+def run_export(connection, args):
+    path = Path(args.path)
+    if path.resolve() == Path(args.file).resolve():
+        raise ValueError("Cannot export over the inventory database")
+
+    if path.exists() and not args.yes:
+        answer = input(f"{path} already exists. Overwrite it? [y/N] ")
+        if answer.strip().lower() not in ("y", "yes"):
+            print("Cancelled.")
+            return 0
+
+    products = get_all_products(connection)
+    save_products(products, path)
+    print(f"Exported {len(products)} product(s) to {path}")
+    return 0
+
+
 def main(argv=None):
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
@@ -162,6 +180,16 @@ def main(argv=None):
     )
     delete_parser.add_argument("name")
     delete_parser.add_argument("--yes", action="store_true", help="Delete without asking for confirmation")
+    # Command export
+    export_parser = subparsers.add_parser(
+        "export", parents=[common], help="Export all products to a JSON file"
+    )
+    export_parser.add_argument("path", help="Path of the JSON file to create")
+    export_parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="Overwrite an existing file without asking for confirmation",
+    )
     # Command arguments
     args = parser.parse_args(argv)
     if args.command != "add" and not Path(args.file).exists():
@@ -189,6 +217,8 @@ def main(argv=None):
             return run_stock(connection, args)
         elif args.command == "delete":
             return run_delete(connection, args)
+        elif args.command == "export":
+            return run_export(connection, args)
 
     except (ValueError, TypeError, OSError, sqlite3.Error) as error:
         print(f"Error: {error}", file=sys.stderr)

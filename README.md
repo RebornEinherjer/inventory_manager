@@ -1,7 +1,7 @@
 # Inventory Manager
 [![Tests](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml/badge.svg)](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml)
 
-**Status:** v0.1.0 released. v0.2 in progress: the CLI already runs on SQLite; JSON import/export and the recycle bin are next. See [PLAN.md](PLAN.md).
+**Status:** v0.1.0 released. v0.2 in progress: the CLI already runs on SQLite; `import` and the recycle bin are next. See [PLAN.md](PLAN.md).
 
 A command-line inventory management tool written in Python. It lets you track products, monitor stock levels and calculate inventory value, storing the data in a local SQLite database.
 
@@ -19,6 +19,7 @@ Built as a portfolio project to practice layered design, input validation, SQL s
 - **`delete`** — Remove a product from the inventory.
 - **`low-stock`** — Show products at or below a configurable stock threshold.
 - **`total-value`** — Calculate the total inventory value from product prices and stock quantities.
+- **`export`** — Save all products to a JSON file, asking before overwriting an existing one.
 
 ### Data integrity and reliability
 

@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from main import main
 
@@ -247,3 +249,52 @@ def test_price_below_one_cent_is_an_error(capsys, route):
 
     assert code == 1
     assert "at least 0.01" in output.err
+
+
+def test_export_writes_products_to_json(capsys, route, tmp_path):
+    main(["add", "Mouse", "19.99", "2", "Gamer", "--file", str(route)])
+    path = tmp_path / "backup.json"
+
+    code = main(["export", str(path), "--file", str(route)])
+
+    assert code == 0
+    assert "Exported 1 product(s)" in capsys.readouterr().out
+    assert json.loads(path.read_text(encoding="utf-8")) == [
+        {"nombre": "Mouse", "precio": 19.99, "stock": 2, "categoria": "Gamer"}
+    ]
+
+
+@pytest.mark.parametrize("answer, overwritten", [("n", False), ("y", True)])
+def test_export_asks_before_overwriting(
+    route, tmp_path, monkeypatch, answer, overwritten
+):
+    main(["add", "Mouse", "19.99", "2", "Gamer", "--file", str(route)])
+    path = tmp_path / "backup.json"
+    path.write_text("old data", encoding="utf-8")
+    monkeypatch.setattr("builtins.input", lambda prompt: answer)
+
+    code = main(["export", str(path), "--file", str(route)])
+
+    assert code == 0
+    assert ("Mouse" in path.read_text(encoding="utf-8")) == overwritten
+
+
+def test_export_yes_skips_confirmation(route, tmp_path):
+    main(["add", "Mouse", "19.99", "2", "Gamer", "--file", str(route)])
+    path = tmp_path / "backup.json"
+    path.write_text("old data", encoding="utf-8")
+
+    code = main(["export", str(path), "--yes", "--file", str(route)])
+
+    assert code == 0
+    assert "Mouse" in path.read_text(encoding="utf-8")
+
+
+def test_export_never_replaces_the_database(capsys, route):
+    main(["add", "Mouse", "19.99", "2", "Gamer", "--file", str(route)])
+
+    code = main(["export", str(route), "--yes", "--file", str(route)])
+
+    assert code == 1
+    assert "Cannot export over" in capsys.readouterr().err
+    assert main(["list", "--file", str(route)]) == 0
