@@ -64,6 +64,7 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 | Dec 24 | Low stock, total value and category filters run in SQL | Only the needed rows are read; Python does not build the whole inventory |
 | Dec 24 | `category_key` column instead of `LOWER(category)` | `LOWER` ignores accented letters and repeated spaces |
 | Dec 24 | `export` asks before overwriting a file; `--yes` skips it | Never lose data without warning; same behavior as `delete` |
+| Dec 24 | `import` keeps the valid products and reports every skipped one, with exit code 1 if any was skipped | One bad item should not block the rest, and nothing is dropped silently |
 | Dec 24 | The CLI is kept after the web frontend, without new features beyond import/export and the recycle bin | Useful for backups and scripts; new work goes to the API |
 
 ## Roadmap
@@ -71,15 +72,15 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 - [x] SQLite storage (sqlite3 module), one query per operation
 - [x] Unique product names enforced with a UNIQUE constraint; atomic changes with transactions
 - [x] CLI running on SQLite
-- JSON kept for import/export: new `import` and `export` commands
-- Migration of the existing JSON inventory
+- [x] JSON kept for import/export: new `import` and `export` commands
+- [x] Migration of the existing JSON inventory with `import`
 - [x] Translate internal code to English (names, modules, docstrings, tests)
 - [x] Integer cents for prices
 - Properties with setters or dataclasses
 - Avoid double validation in `from_dict`
 - Custom ProductNotFound exception
 - Recycle bin to restore deleted products
-- Error messages without "index 0" when validating a single product
+- [x] Error messages without "index 0" when validating a single product
 
 ### v0.3 — REST API with FastAPI (1.5–2 weeks)
 - Endpoints for every inventory operation

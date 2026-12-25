@@ -1,7 +1,7 @@
 # Inventory Manager
 [![Tests](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml/badge.svg)](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml)
 
-**Status:** v0.1.0 released. v0.2 in progress: the CLI already runs on SQLite; `import` and the recycle bin are next. See [PLAN.md](PLAN.md).
+**Status:** v0.1.0 released. v0.2 in progress: the CLI already runs on SQLite; the recycle bin is next. See [PLAN.md](PLAN.md).
 
 A command-line inventory management tool written in Python. It lets you track products, monitor stock levels and calculate inventory value, storing the data in a local SQLite database.
 
@@ -20,6 +20,7 @@ Built as a portfolio project to practice layered design, input validation, SQL s
 - **`low-stock`** — Show products at or below a configurable stock threshold.
 - **`total-value`** — Calculate the total inventory value from product prices and stock quantities.
 - **`export`** — Save all products to a JSON file, asking before overwriting an existing one.
+- **`import`** — Add products from a JSON file, skipping duplicates and invalid items and reporting each one.
 
 ### Data integrity and reliability
 
@@ -45,7 +46,7 @@ python -m pip install pytest   # only needed to run the tests
 
 ## Usage
 
-All commands accept `--file PATH` to choose the inventory file (default: `inventory.db`). `add` creates the file if it does not exist; every other command reports an error, so a mistyped path never creates an empty inventory.
+All commands accept `--file PATH` to choose the inventory file (default: `inventory.db`). `add` and `import` create the file if it does not exist; every other command reports an error, so a mistyped path never creates an empty inventory.
 
 ```console
 $ python main.py add "Logitech Mouse" 25.99 12 Electronics
@@ -108,11 +109,11 @@ database.py           SQLite storage: table, constraints and one function per op
 inventory.py          In-memory operations from v0.1, being replaced by database.py
 product.py            Product model and list validation
 validation.py         Data validation and text normalization
-json_storage.py       JSON persistence from v0.1, kept for the upcoming import/export
+json_storage.py       JSON persistence from v0.1, used by import and export
 tests/                Unit, integration and CLI tests
 ```
 
-The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in Spanish so that inventories created with v0.1 can be imported once the `import` command is available.
+The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in Spanish so that inventories created with v0.1 can be imported with `python main.py import inventario.json`.
 
 ## Design decisions
 

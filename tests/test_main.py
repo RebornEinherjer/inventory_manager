@@ -298,3 +298,84 @@ def test_export_never_replaces_the_database(capsys, route):
     assert code == 1
     assert "Cannot export over" in capsys.readouterr().err
     assert main(["list", "--file", str(route)]) == 0
+
+
+def write_json(path, items):
+    path.write_text(json.dumps(items), encoding="utf-8")
+
+
+def test_import_adds_products_to_a_new_database(capsys, route, tmp_path):
+    path = tmp_path / "inventario.json"
+    write_json(path, [
+        {"nombre": "Mouse", "precio": 19.99, "stock": 2, "categoria": "Gamer"},
+        {"nombre": "Pan", "precio": 10, "stock": 1, "categoria": "Kitchen"},
+    ])
+
+    code = main(["import", str(path), "--file", str(route)])
+    assert code == 0
+    assert "Imported 2 of 2" in capsys.readouterr().out
+
+    main(["list", "--file", str(route)])
+    assert capsys.readouterr().out == (
+        "Mouse | Gamer | price: 19.99 | stock: 2\n"
+        "Pan | Kitchen | price: 10.00 | stock: 1\n"
+    )
+
+
+def test_import_skips_invalid_items_and_keeps_the_rest(capsys, route, tmp_path):
+    main(["add", "Mouse", "20", "5", "Gamer", "--file", str(route)])
+    capsys.readouterr()
+    path = tmp_path / "inventario.json"
+    write_json(path, [
+        {"nombre": " MOUSE ", "precio": 1, "stock": 1, "categoria": "Gamer"},
+        {"nombre": "Lamp", "precio": -3, "stock": 1, "categoria": "Home"},
+        "not a product",
+        {"nombre": "Pan", "precio": 10, "stock": 1, "categoria": "Kitchen"},
+    ])
+
+    code = main(["import", str(path), "--file", str(route)])
+    output = capsys.readouterr()
+
+    assert code == 1
+    assert "Skipped item 1: A product named 'Mouse' already exists" in output.err
+    assert "Skipped item 2: Price must be greater than 0" in output.err
+    assert "Skipped item 3" in output.err
+    assert "Imported 1 of 4" in output.out
+
+    main(["list", "--file", str(route)])
+    assert capsys.readouterr().out == (
+        "Mouse | Gamer | price: 20.00 | stock: 5\n"
+        "Pan | Kitchen | price: 10.00 | stock: 1\n"
+    )
+
+
+def test_import_missing_json_does_not_create_the_database(capsys, route, tmp_path):
+    code = main(["import", str(tmp_path / "nothing.json"), "--file", str(route)])
+
+    assert code == 1
+    assert "No JSON file found" in capsys.readouterr().err
+    assert not route.exists()
+
+
+@pytest.mark.parametrize("content", ["{broken", '{"nombre": "Mouse"}'])
+def test_import_rejects_files_without_a_product_list(capsys, route, tmp_path, content):
+    path = tmp_path / "inventario.json"
+    path.write_text(content, encoding="utf-8")
+
+    code = main(["import", str(path), "--file", str(route)])
+
+    assert code == 1
+    assert "Error:" in capsys.readouterr().err
+
+
+def test_exported_file_can_be_imported_again(capsys, route, tmp_path):
+    main(["add", "Cámara", "19.99", "2", "Foto  Pro", "--file", str(route)])
+    backup = tmp_path / "backup.json"
+    other = tmp_path / "other.db"
+    main(["export", str(backup), "--file", str(route)])
+    main(["import", str(backup), "--file", str(other)])
+    capsys.readouterr()
+
+    main(["list", "--file", str(other)])
+
+    assert capsys.readouterr().out == "Cámara | Foto  Pro | price: 19.99 | stock: 2\n"

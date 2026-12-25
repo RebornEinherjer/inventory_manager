@@ -147,3 +147,17 @@ def test_normalize_text(text, expected):
 def test_normalize_rejects_non_strings(value):
     with pytest.raises(TypeError):
         normalize(value)
+
+
+INVALID_PRODUCT = {"nombre": "Mouse", "precio": -1, "stock": 1, "categoria": "Gamer"}
+VALID_PRODUCT = {"nombre": "Pan", "precio": 10, "stock": 1, "categoria": "Kitchen"}
+
+
+def test_error_for_a_single_product_has_no_index():
+    with pytest.raises(ValueError, match="^Price must be greater than 0$"):
+        validate([INVALID_PRODUCT])
+
+
+def test_error_for_several_products_has_the_index():
+    with pytest.raises(ValueError, match="Price at index 1 must be"):
+        validate([VALID_PRODUCT, INVALID_PRODUCT])

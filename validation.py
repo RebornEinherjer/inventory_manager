@@ -14,52 +14,54 @@ def validate_products(data):
 
     seen = set()
     for index, item in enumerate(data):
+        # The position only helps when there is more than one item
+        where = f" at index {index}" if len(data) > 1 else ""
 
         if not isinstance(item, dict):
             raise TypeError("Each item in the list must be a dictionary")
 
         unknown = item.keys() - allowed
         if unknown:
-            raise ValueError(f"Unknown field(s) {unknown} at index {index}")
+            raise ValueError(f"Unknown field(s) {unknown}{where}")
 
         missing = allowed - item.keys()
         if missing:
-            raise ValueError(f"Missing required field(s) {missing} at index {index}")
+            raise ValueError(f"Missing required field(s) {missing}{where}")
 
         # Name
         if not isinstance(item["nombre"], str):
-            raise TypeError(f"Name at index {index} must be a string")
+            raise TypeError(f"Name{where} must be a string")
 
         if item["nombre"].strip() == "":
-            raise ValueError(f"Name at index {index} cannot be empty")
+            raise ValueError(f"Name{where} cannot be empty")
 
         # Price
         if not isinstance(item["precio"], (float, int)) or isinstance(item["precio"], bool):
-            raise TypeError(f"Price at index {index} must be a number")
+            raise TypeError(f"Price{where} must be a number")
         
         if not math.isfinite(item["precio"]):
-            raise ValueError(f"Price at index {index} must be a finite number")
+            raise ValueError(f"Price{where} must be a finite number")
 
         if item["precio"] <= 0:
-            raise ValueError(f"Price at index {index} must be greater than 0")
+            raise ValueError(f"Price{where} must be greater than 0")
 
         # Stock
         if not isinstance(item["stock"], int) or isinstance(item["stock"], bool):
-            raise TypeError(f"Stock at index {index} must be an integer")
+            raise TypeError(f"Stock{where} must be an integer")
 
         if item["stock"] < 0:
-            raise ValueError(f"Stock at index {index} must be 0 or greater")
+            raise ValueError(f"Stock{where} must be 0 or greater")
 
         # Category
         if not isinstance(item["categoria"], str):
-            raise TypeError(f"Category at index {index} must be a string")
+            raise TypeError(f"Category{where} must be a string")
 
         if item["categoria"].strip() == "":
-            raise ValueError(f"Category at index {index} cannot be empty")
+            raise ValueError(f"Category{where} cannot be empty")
 
         normalized_name = normalize_text(item["nombre"])
         if normalized_name in seen:
-            raise ValueError(f"Duplicate product {item['nombre']!r} at index {index}")
+            raise ValueError(f"Duplicate product {item['nombre']!r}{where}")
         seen.add(normalized_name)
 
     return True

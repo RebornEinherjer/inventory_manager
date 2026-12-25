@@ -47,6 +47,15 @@ def load_products_dicts(path):
     validate(data)
     return data    
 
+def load_json_items(path):
+    """Read a JSON file that contains a list, without checking its items."""
+    with open(path, "r", encoding="utf-8") as f:
+        items = json.load(f)
+    if not isinstance(items, list):
+        raise TypeError("The JSON file must contain a list of products")
+    return items
+
+
 def load_products_from_json(path):
     data = load_products_dicts(path)
     products = []

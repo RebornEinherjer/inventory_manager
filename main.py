@@ -15,7 +15,7 @@ from database import (
     open_database,
 )
 from inventory import LOW_STOCK_THRESHOLD
-from json_storage import save_products
+from json_storage import load_json_items, save_products
 from product import Product
 
 
@@ -115,6 +115,20 @@ def run_export(connection, args):
     return 0
 
 
+def run_import(connection, args):
+    items = load_json_items(args.path)
+    imported = 0
+    for position, item in enumerate(items, start=1):
+        try:
+            insert_product(connection, Product.from_dict(item))
+            imported += 1
+        except (ValueError, TypeError) as error:
+            print(f"Skipped item {position}: {error}", file=sys.stderr)
+
+    print(f"Imported {imported} of {len(items)} product(s)")
+    return 0 if imported == len(items) else 1
+
+
 def main(argv=None):
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
@@ -190,9 +204,19 @@ def main(argv=None):
         action="store_true",
         help="Overwrite an existing file without asking for confirmation",
     )
+    # Command import
+    import_parser = subparsers.add_parser(
+        "import",
+        parents=[common],
+        help="Import products from a JSON file, skipping the ones that are not valid",
+    )
+    import_parser.add_argument("path", help="Path of the JSON file to read")
     # Command arguments
     args = parser.parse_args(argv)
-    if args.command != "add" and not Path(args.file).exists():
+    if args.command == "import" and not Path(args.path).exists():
+        print(f"Error: No JSON file found at {args.path}", file=sys.stderr)
+        return 1
+    if args.command not in ("add", "import") and not Path(args.file).exists():
         print(f"Error: No inventory file found at {args.file}", file=sys.stderr)
         return 1
     try:
@@ -219,6 +243,8 @@ def main(argv=None):
             return run_delete(connection, args)
         elif args.command == "export":
             return run_export(connection, args)
+        elif args.command == "import":
+            return run_import(connection, args)
 
     except (ValueError, TypeError, OSError, sqlite3.Error) as error:
         print(f"Error: {error}", file=sys.stderr)
