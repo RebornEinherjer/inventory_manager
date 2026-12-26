@@ -82,6 +82,7 @@ JSON import and export, recycle bin (delete, trash, restore) and all code in Eng
 | Dec 26 | Price and stock get a maximum, checked when adding a product and again on the result of a stock change | SQLite integers are limited to 64 bits: larger values crash `add`, and an overflow in `stock` breaks `list` for the whole inventory |
 | Dec 26 | `ProductNotFound` inherits from `Exception`, not `ValueError` | A forgotten `except` fails loudly; as a `ValueError` it would be handled as invalid data without anyone noticing |
 | Dec 26 | Target dates for v0.3.0 and v0.4 are indicative; if late, cut features or move the date, never tests or review | Quality comes before the date |
+| Dec 26 | The API opens one database connection per request and closes it at the end, instead of sharing one | `sqlite3` connections cannot be used from another thread, and a shared one would mix transactions; opening it costs about 0.1 ms |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
