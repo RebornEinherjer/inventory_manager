@@ -16,6 +16,7 @@ from database import (
     price_to_cents,
     restore_product,
     row_to_product,
+    ProductNotFound
 )
 from product import Product
 
@@ -155,7 +156,7 @@ def test_change_stock_rejects_negative_result(connection, add_two_products):
 @pytest.mark.parametrize(
     "name, value, message, error",
     [
-        ("Monitor", 5, "not found", ValueError),
+        ("Monitor", 5, "not found", ProductNotFound),
         ("Logitech Mouse", 2.5, "Quantity must be an integer", TypeError),
         ("Logitech Mouse", True, "Quantity must be", TypeError),
     ],

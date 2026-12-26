@@ -5,6 +5,10 @@ import sqlite3
 
 LOW_STOCK_THRESHOLD = 3
 
+class ProductNotFound(Exception):
+    """Raised when no product matches the given name."""
+
+
 def create_index(connection):
     connection.execute(
     "CREATE UNIQUE INDEX IF NOT EXISTS active_products"
@@ -95,7 +99,7 @@ def change_stock(connection, name, quantity):
         with connection:
             connection.execute(sql_change, (quantity, normalize(name)))
     else:
-        raise ValueError(f"Product {name!r} not found")
+        raise ProductNotFound(f"Product {name!r} not found")
 
 
 def delete_product(connection, name):

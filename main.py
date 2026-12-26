@@ -16,6 +16,7 @@ from database import (
     insert_product,
     open_database,
     restore_product,
+    ProductNotFound
 )
 from json_storage import load_json_items, save_products
 from product import Product
@@ -275,7 +276,7 @@ def main(argv=None):
         elif args.command == "trash":
             return run_trash(connection)
 
-    except (ValueError, TypeError, OSError, sqlite3.Error) as error:
+    except (ValueError, TypeError, OSError, sqlite3.Error, ProductNotFound) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     finally:
