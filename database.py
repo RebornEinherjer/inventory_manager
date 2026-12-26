@@ -1,7 +1,8 @@
+import sqlite3
+
 from product import Product
 from validation import normalize_text as normalize
 from validation import validate_products
-import sqlite3
 
 LOW_STOCK_THRESHOLD = 3
 
@@ -105,7 +106,7 @@ def change_stock(connection, name, quantity):
 def delete_product(connection, name):
     to_delete = get_product(connection, name)
     if to_delete is None:
-        raise ValueError(f"Product {name!r} not found")
+        raise ProductNotFound(f"Product {name!r} not found")
 
     sql_change = "UPDATE products SET deleted_at = datetime('now') WHERE name_key = ? AND deleted_at IS NULL"
     with connection:
@@ -180,7 +181,7 @@ def restore_product(connection, name, new_name = None):
     (normalize(name), ),
     ).fetchone()
     if row is None:
-        raise ValueError(f"Product {name!r} not found in the recycle bin")
+        raise ProductNotFound(f"Product {name!r} not found in the recycle bin")
 
     with connection:
         if new_name is not None:

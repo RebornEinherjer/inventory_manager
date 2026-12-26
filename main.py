@@ -5,6 +5,7 @@ from pathlib import Path
 
 from database import (
     LOW_STOCK_THRESHOLD,
+    ProductNotFound,
     calculate_total_value,
     change_stock,
     delete_product,
@@ -16,7 +17,6 @@ from database import (
     insert_product,
     open_database,
     restore_product,
-    ProductNotFound
 )
 from json_storage import load_json_items, save_products
 from product import Product
@@ -44,7 +44,7 @@ def run_restore(connection, args):
 def run_delete(connection, args):
     product = get_product(connection, args.name)
     if product is None:
-        raise ValueError(f"Product {args.name!r} not found")
+        raise ProductNotFound(f"Product {args.name!r} not found")
 
     if not args.yes:
         answer = input(f"Delete {format_product(product)}? [y/N] ")
@@ -95,7 +95,7 @@ def run_filter(connection, args):
 def run_search(connection, args):
     searched_product = get_product(connection, args.name)
     if searched_product is None:
-        raise ValueError(f"Product {args.name!r} not found")
+        raise ProductNotFound(f"Product {args.name!r} not found")
     print(format_product(searched_product))
     return 0
 

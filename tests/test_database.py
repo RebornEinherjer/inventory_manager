@@ -168,7 +168,7 @@ def test_change_stock_rejects_invalid_input(
         change_stock(connection, name, value)
 
 def test_delete_missing_product_is_rejected(connection, add_two_products):
-    with pytest.raises(ValueError, match="'Monitor' not found"):
+    with pytest.raises(ProductNotFound, match="'Monitor' not found"):
         delete_product(connection, "Monitor")
 
 @pytest.mark.parametrize("name, deleted_name, remaining", [
@@ -382,7 +382,7 @@ def test_restore_product(connection, add_two_products):
 
 
 def test_restore_rejects_missing_product(connection):
-    with pytest.raises(ValueError, match="recycle bin"):
+    with pytest.raises(ProductNotFound, match="recycle bin"):
         restore_product(connection, "Monitor")
 
 
