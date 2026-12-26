@@ -77,6 +77,11 @@ JSON import and export, recycle bin (delete, trash, restore) and all code in Eng
 | Dec 25 | `restore` recovers the most recently deleted product with that name | Several deleted products can share a name; the last one is the likeliest mistake |
 | Dec 25 | If the name is taken, `restore` fails and `--as` restores it under a new name | Nothing is overwritten and the user always has a way out |
 | Dec 25 | Stricter model, ProductNotFound and single validation in `from_dict` moved to v0.2.1 | Internal improvements that users do not notice; releasing first |
+| Dec 26 | v0.2.1 dropped: ProductNotFound moves to v0.3, properties and single validation in `from_dict` to Later (replaces the Dec 25 decision) | The API only needs ProductNotFound; the rest does not block it |
+| Dec 26 | v0.3.0 covers listing, getting, adding, changing stock and deleting; category filter, low stock, total value and recycle bin endpoints are deferred | Smaller first release while learning FastAPI; the database functions already exist, so adding them later is quick |
+| Dec 26 | Price and stock get a maximum, checked when adding a product and again on the result of a stock change | SQLite integers are limited to 64 bits: larger values crash `add`, and an overflow in `stock` breaks `list` for the whole inventory |
+| Dec 26 | `ProductNotFound` inherits from `Exception`, not `ValueError` | A forgotten `except` fails loudly; as a `ValueError` it would be handled as invalid data without anyone noticing |
+| Dec 26 | Target dates for v0.3.0 and v0.4 are indicative; if late, cut features or move the date, never tests or review | Quality comes before the date |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -90,20 +95,24 @@ JSON import and export, recycle bin (delete, trash, restore) and all code in Eng
 - [x] Recycle bin to restore deleted products
 - [x] Error messages without "index 0" when validating a single product
 
-### v0.2.1 — Stricter model
-- Properties with setters or dataclasses
-- Avoid double validation in `from_dict`
-- Custom ProductNotFound exception
+### v0.3 — REST API with FastAPI (target: Dec 29)
+Request validation, consistent error responses and tests with FastAPI's test client in every endpoint.
+- [ ] Custom ProductNotFound exception
+- [ ] List all products
+- [ ] Get one product, with a 404 if it does not exist
+- [ ] Add a product, with a maximum price and stock
+- [ ] Change the stock, with a maximum for the result
+- [ ] Delete a product
+- [ ] README and v0.3.0 release
 
-### v0.3 — REST API with FastAPI (1.5–2 weeks)
-- Endpoints for every inventory operation
-- Request validation and consistent error responses
-- Tests with FastAPI's test client
-
-### v0.4 — Web frontend (1–2 weeks)
-- Web page that uses the API (HTML, CSS and JavaScript)
+### v0.4 — Web frontend (target: Jan 3)
+- Small, polished web page that uses the API (HTML, CSS and JavaScript)
+- Search by filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
 
 ### Later
+- API endpoints for the category filter, low stock, total value and recycle bin
+- Properties with setters or dataclasses
+- Avoid double validation in `from_dict`
 - Accent-insensitive matching with unicodedata
 - Schema migrations for databases that already contain data
 - Per-product minimum stock; stock movements log and reorder point
