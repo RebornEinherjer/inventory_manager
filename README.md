@@ -133,9 +133,7 @@ The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in
 
 ## Roadmap
 
-- **v0.2** (released) — SQLite storage, JSON import/export, recycle bin, internal code translated to English
-- **v0.2.1** — Stricter product model and a dedicated "not found" error
-- **v0.3** — REST API with FastAPI
+- **v0.3** (in progress) — REST API with FastAPI: list, get, add, change stock and delete products
 - **v0.4** — Web frontend
 
 ## License
