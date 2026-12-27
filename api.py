@@ -1,4 +1,5 @@
 from database import (
+    DuplicateProduct,
     ProductNotFound,
     get_all_products,
     get_product,
@@ -27,7 +28,12 @@ def handle_product_not_found(request, error):
 
 @app.exception_handler(ValueError)
 def handle_value_error(request, error):
-    return JSONResponse(status_code=422,content={"detail" : str(error)})
+    return JSONResponse(status_code=422, content={"detail" : str(error)})
+
+
+@app.exception_handler(DuplicateProduct)
+def handle_duplicate_product(request, error):
+    return JSONResponse(status_code=409, content={"detail": str(error)})
 
 
 @app.get("/products")

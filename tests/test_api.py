@@ -53,7 +53,15 @@ def test_api_saves_products(database_path):
     assert new_response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
 
 
-def test_api_rejects_invalid_values():
+def test_api_rejects_invalid_values(database_path):
     response = client.post("/products", json={"name": "Logitech Mouse", "price": -5, "stock": 5, "category": "Gaming"})
     assert response.status_code == 422
     assert response.json() == {"detail": "Price must be greater than 0"}
+
+
+def test_add_duplicate_product_returns_409(database_path):
+    response = client.post("/products", json={"name": "Logitech Mouse", "price": 10, "stock": 5, "category": "Gaming"})
+    assert response.status_code == 201
+    response = client.post("/products", json={"name": "Logitech Mouse", "price": 10, "stock": 5, "category": "Gaming"})
+    assert response.status_code == 409
+    assert response.json() == {"detail": "A product named 'Logitech Mouse' already exists"}
