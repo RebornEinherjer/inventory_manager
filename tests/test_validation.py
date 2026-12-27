@@ -163,7 +163,7 @@ def test_error_for_several_products_has_the_index():
         validate([VALID_PRODUCT, INVALID_PRODUCT])
 
 
-@pytest.mark.parametrize("field, value, message", [("precio", 1_000_000_000.01, "must be 1000000000 or less" ), ("stock", 1_000_001, "must be 1000000 or less")])
+@pytest.mark.parametrize("field, value, message", [("precio", 1_000_000_000.01, "Price at index 1 must be 1000000000 or less" ), ("stock", 1_000_001, "Stock at index 1 must be 1000000 or less")])
 def test_beyond_max_values_rejected(products_copy, field, value, message):
     products_copy[1][field] = value
     with pytest.raises(ValueError, match=message):

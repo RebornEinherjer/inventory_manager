@@ -50,7 +50,7 @@ def validate_products(data):
             raise ValueError(f"Price{where} must be greater than 0")
 
         if item["precio"] > MAX_PRICE:
-            raise ValueError(f"must be {MAX_PRICE} or less")
+            raise ValueError(f"Price{where} must be {MAX_PRICE} or less")
 
         # Stock
         if not isinstance(item["stock"], int) or isinstance(item["stock"], bool):
@@ -60,7 +60,7 @@ def validate_products(data):
             raise ValueError(f"Stock{where} must be 0 or greater")
 
         if item["stock"] > MAX_STOCK:
-            raise ValueError(f"must be {MAX_STOCK} or less")
+            raise ValueError(f"Stock{where} must be {MAX_STOCK} or less")
 
         # Category
         if not isinstance(item["categoria"], str):
