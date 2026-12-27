@@ -35,15 +35,15 @@ Built as a portfolio project to practice layered design, input validation, SQL s
 
 ## Requirements
 
-- Python 3.10 or newer
-- No external dependencies to run the tool; [pytest](https://pytest.org) is only needed to run the tests
+- Python 3.11 or newer
+- The command-line tool has no external dependencies; [FastAPI](https://fastapi.tiangolo.com) is needed for the API and [pytest](https://pytest.org) for the tests
 
 ## Installation
 
 ```bash
 git clone https://github.com/RebornEinherjer/inventory_manager.git
 cd inventory_manager
-python -m pip install pytest   # only needed to run the tests
+python -m pip install -r requirements.txt   # needed for the API and the tests
 ```
 
 ## Usage
@@ -113,11 +113,13 @@ The suite covers the domain model, validation, database operations and constrain
 
 ```text
 main.py               Command-line interface (argparse)
+api.py                REST API (FastAPI), in progress
 database.py           SQLite storage: table, constraints and one function per operation
 product.py            Product model and list validation
 validation.py         Data validation and text normalization
 json_storage.py       JSON files for import and export, with atomic saving
-tests/                Unit, integration and CLI tests
+tests/                Unit, integration, CLI and API tests
+requirements.txt      Dependencies for the API and the tests
 ```
 
 The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in Spanish so that inventories created with v0.1 can be imported with `python main.py import inventario.json`.
