@@ -1,5 +1,9 @@
 import math
 
+MAX_PRICE = 1_000_000_000
+MAX_STOCK = 1_000_000
+
+
 def normalize_text(text):
     if not isinstance(text, str):
         raise TypeError(f"Text to normalize must be a string, got {type(text).__name__}")
@@ -45,12 +49,18 @@ def validate_products(data):
         if item["precio"] <= 0:
             raise ValueError(f"Price{where} must be greater than 0")
 
+        if item["precio"] > MAX_PRICE:
+            raise ValueError(f"must be {MAX_PRICE} or less")
+
         # Stock
         if not isinstance(item["stock"], int) or isinstance(item["stock"], bool):
             raise TypeError(f"Stock{where} must be an integer")
 
         if item["stock"] < 0:
             raise ValueError(f"Stock{where} must be 0 or greater")
+
+        if item["stock"] > MAX_STOCK:
+            raise ValueError(f"must be {MAX_STOCK} or less")
 
         # Category
         if not isinstance(item["categoria"], str):

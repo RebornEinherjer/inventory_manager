@@ -103,7 +103,7 @@ Request validation, consistent error responses and tests with FastAPI's test cli
 - [x] Custom ProductNotFound exception
 - [x] List all products
 - [x] Get one product, with a 404 if it does not exist
-- [ ] Add a product, with a maximum price and stock
+- [x] Add a product, with a maximum price and stock
 - [ ] Change the stock, with a maximum for the result
 - [ ] Delete a product
 - [ ] README and v0.3.0 release
