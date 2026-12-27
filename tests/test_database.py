@@ -2,6 +2,7 @@ import sqlite3
 
 import pytest
 from database import (
+    DuplicateProduct,
     ProductNotFound,
     calculate_total_value,
     change_stock,
@@ -198,7 +199,7 @@ def test_products_survive_reopening(tmp_path):
 
     
 def test_insert_product_rejects_duplicate(connection, add_two_products):
-    with pytest.raises(ValueError, match="already exists"):
+    with pytest.raises(DuplicateProduct, match="already exists"):
         insert_product(connection, Product("  LOGITECH  MOUSE  ", 150, 5, "Gamer"))
 
 
@@ -395,7 +396,7 @@ def test_restore_rejects_missing_product(connection):
 def test_restore_rejects_name_in_use(connection, add_two_products):
     delete_product(connection, "Logitech Mouse")
     insert_product(connection, Product("Logitech Mouse", 150, 20, "Gamer"))
-    with pytest.raises(ValueError, match="already exists"):
+    with pytest.raises(DuplicateProduct, match="already exists"):
         restore_product(connection, "Logitech Mouse")
     deleted = get_deleted_products(connection)
     assert [product.name for product in deleted] == ["Logitech Mouse"]

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from database import (
     LOW_STOCK_THRESHOLD,
+    DuplicateProduct,
     ProductNotFound,
     calculate_total_value,
     change_stock,
@@ -140,7 +141,7 @@ def run_import(connection, args):
         try:
             insert_product(connection, Product.from_dict(item))
             imported += 1
-        except (ValueError, TypeError) as error:
+        except (ValueError, TypeError, DuplicateProduct) as error:
             print(f"Skipped item {position}: {error}", file=sys.stderr)
 
     print(f"Imported {imported} of {len(items)} product(s)")
@@ -276,7 +277,7 @@ def main(argv=None):
         elif args.command == "trash":
             return run_trash(connection)
 
-    except (ValueError, TypeError, OSError, sqlite3.Error, ProductNotFound) as error:
+    except (ValueError, TypeError, OSError, sqlite3.Error, ProductNotFound, DuplicateProduct) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     finally:

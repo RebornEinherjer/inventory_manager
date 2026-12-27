@@ -10,6 +10,10 @@ class ProductNotFound(Exception):
     """Raised when no product matches the given name."""
 
 
+class DuplicateProduct(Exception):
+    """Raised when trying to add an already existing product."""
+
+
 def create_index(connection):
     connection.execute(
     "CREATE UNIQUE INDEX IF NOT EXISTS active_products"
@@ -43,7 +47,7 @@ def insert_product(connection, product):
     validate_products([product.to_dict()])
     existing = get_product(connection, product.name)
     if existing is not None:
-        raise ValueError(f"A product named {existing.name!r} already exists")
+        raise DuplicateProduct(f"A product named {existing.name!r} already exists")
     sql_insert = (
         "INSERT INTO products"
         " (name_key, name, price_cents, stock, category_key, category)"
@@ -173,7 +177,7 @@ def restore_product(connection, name, new_name = None):
         final_name = new_name
     existing = get_product(connection, final_name)
     if existing is not None:
-        raise ValueError(f"A product named {existing.name!r} already exists")
+        raise DuplicateProduct(f"A product named {existing.name!r} already exists")
 
     row = connection.execute(
     "Select id FROM products WHERE name_key = ? AND deleted_at IS NOT NULL"
