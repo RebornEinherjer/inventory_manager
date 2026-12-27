@@ -25,6 +25,10 @@ app = FastAPI()
 def handle_product_not_found(request, error):
     return JSONResponse(status_code=404, content={"detail" : str(error)})
 
+@app.exception_handler(ValueError)
+def handle_value_error(request, error):
+    return JSONResponse(status_code=422,content={"detail" : str(error)})
+
 
 @app.get("/products")
 def get_products():

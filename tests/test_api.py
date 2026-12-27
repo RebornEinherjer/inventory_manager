@@ -51,3 +51,9 @@ def test_api_saves_products(database_path):
     new_response = client.get("/products/Logitech Mouse")
     assert new_response.status_code == 200
     assert new_response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
+
+
+def test_api_rejects_invalid_values():
+    response = client.post("/products", json={"name": "Logitech Mouse", "price": -5, "stock": 5, "category": "Gaming"})
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Price must be greater than 0"}
