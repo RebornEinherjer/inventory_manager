@@ -1,9 +1,8 @@
 import pytest
 from api import app
+from database import insert_product, open_database, get_product
 from fastapi.testclient import TestClient
-import sqlite3
 from product import Product
-from database import create_tables, insert_product, open_database
 
 client = TestClient(app)
 
@@ -28,3 +27,18 @@ def test_list_products_returns_saved_products(database_path):
     response = client.get("/products")
     assert response.status_code == 200
     assert response.json() == [{"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}]
+
+
+def test_get_product_by_name(database_path):
+    connection = open_database(database_path)
+    insert_product(connection, Product("Logitech Mouse", 150.99, 5, "Gaming"))
+    connection.close()
+    response = client.get("/products/Logitech Mouse")
+    assert response.status_code == 200
+    assert response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
+
+
+def test_get_unexistent_product(database_path):
+    response = client.get("/products/Monitor")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Product 'Monitor' not found"}

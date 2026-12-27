@@ -98,9 +98,9 @@ JSON import and export, recycle bin (delete, trash, restore) and all code in Eng
 
 ### v0.3 — REST API with FastAPI (target: Dec 29)
 Request validation, consistent error responses and tests with FastAPI's test client in every endpoint.
-- [ ] Custom ProductNotFound exception
+- [x] Custom ProductNotFound exception
 - [ ] List all products
-- [ ] Get one product, with a 404 if it does not exist
+- [x] Get one product, with a 404 if it does not exist
 - [ ] Add a product, with a maximum price and stock
 - [ ] Change the stock, with a maximum for the result
 - [ ] Delete a product
