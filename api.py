@@ -1,6 +1,21 @@
-from database import get_all_products, open_database, get_product, ProductNotFound
+from database import (
+    ProductNotFound,
+    get_all_products,
+    get_product,
+    insert_product,
+    open_database,
+)
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from product import Product
+from pydantic import BaseModel
+
+
+class ProductInput(BaseModel):
+    name: str
+    price: float
+    stock: int
+    category: str
 
 DATABASE = "inventory.db"
 app = FastAPI()
@@ -29,5 +44,16 @@ def get_specific_product(name):
         if product is None:
             raise ProductNotFound(f"Product {name!r} not found")
         return product
+    finally:
+        connection.close()
+
+
+@app.post("/products", status_code=201)
+def add_product(product: ProductInput):
+    new_product = Product(product.name, product.price, product.stock, product.category)
+    connection = open_database(DATABASE)
+    try:
+        insert_product(connection, new_product)
+        return new_product
     finally:
         connection.close()

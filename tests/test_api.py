@@ -42,3 +42,12 @@ def test_get_missing_product(database_path):
     response = client.get("/products/Monitor")
     assert response.status_code == 404
     assert response.json() == {"detail": "Product 'Monitor' not found"}
+
+
+def test_api_saves_products(database_path):
+    response = client.post("/products", json={"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"})
+    assert response.status_code == 201
+    assert response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
+    new_response = client.get("/products/Logitech Mouse")
+    assert new_response.status_code == 200
+    assert new_response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
