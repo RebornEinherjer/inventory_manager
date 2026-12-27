@@ -1,6 +1,6 @@
 import pytest
 from api import app
-from database import insert_product, open_database, get_product
+from database import insert_product, open_database
 from fastapi.testclient import TestClient
 from product import Product
 
@@ -38,7 +38,7 @@ def test_get_product_by_name(database_path):
     assert response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
 
 
-def test_get_unexistent_product(database_path):
+def test_get_missing_product(database_path):
     response = client.get("/products/Monitor")
     assert response.status_code == 404
     assert response.json() == {"detail": "Product 'Monitor' not found"}
