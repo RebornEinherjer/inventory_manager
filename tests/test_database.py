@@ -2,6 +2,7 @@ import sqlite3
 
 import pytest
 from database import (
+    ProductNotFound,
     calculate_total_value,
     change_stock,
     create_tables,
@@ -16,7 +17,6 @@ from database import (
     price_to_cents,
     restore_product,
     row_to_product,
-    ProductNotFound
 )
 from product import Product
 
@@ -117,6 +117,7 @@ def test_get_all_products(connection, add_two_products):
 def test_get_product_ignores_case_and_spaces(connection, add_two_products):
     wanted = get_product(connection, "  LOGITECH  mouse ")
 
+    assert wanted is not None
     assert wanted.to_dict() == {
         "nombre": "Logitech Mouse",
         "precio": 150,
@@ -140,8 +141,10 @@ def test_get_product_rejects_empty_name(connection, name):
 def test_change_stock(connection, add_two_products):
     change_stock(connection, "Logitech Mouse", 2)
     changed = get_product(connection, "Logitech Mouse")
+    assert changed is not None
     assert changed.stock == 7
     unchanged = get_product(connection, "Razer Keyboard")
+    assert unchanged is not None
     assert unchanged.stock == 8
 
 
@@ -150,6 +153,7 @@ def test_change_stock_rejects_negative_result(connection, add_two_products):
         change_stock(connection, "Logitech Mouse", -6)
 
     unchanged = get_product(connection, "Logitech Mouse")
+    assert unchanged is not None
     assert unchanged.stock == 5
 
 
@@ -369,6 +373,7 @@ def test_restore_recovers_the_last_deleted(connection):
 
     restored = restore_product(connection, "Mouse")
 
+    assert restored is not None
     assert restored.price == 20
     assert len(get_deleted_products(connection)) == 1
 
@@ -376,6 +381,7 @@ def test_restore_recovers_the_last_deleted(connection):
 def test_restore_product(connection, add_two_products):
     delete_product(connection, "Logitech Mouse")
     restored = restore_product(connection, "Logitech Mouse")
+    assert restored is not None
     assert restored.name == "Logitech Mouse"
     assert get_product(connection, "Logitech Mouse") is not None
     assert get_deleted_products(connection) == []
