@@ -1,11 +1,11 @@
 # Inventory Manager
 [![Tests](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml/badge.svg)](https://github.com/RebornEinherjer/inventory_manager/actions/workflows/tests.yml)
 
-**Status:** v0.2.0 released: SQLite storage, JSON import/export and a recycle bin. Next: a REST API with FastAPI (v0.3). See [PLAN.md](PLAN.md).
+**Status:** v0.3.0 released: a REST API built with FastAPI, on top of the command-line tool. Next: a web frontend (v0.4). See [PLAN.md](PLAN.md).
 
-A command-line inventory management tool written in Python. It lets you track products, monitor stock levels and calculate inventory value, storing the data in a local SQLite database.
+An inventory management tool written in Python, with a command-line interface and a REST API that share the same data and rules. It lets you track products, monitor stock levels and calculate inventory value, storing the data in a local SQLite database.
 
-Built as a portfolio project to practice layered design, input validation, SQL storage and automated testing.
+Built as a portfolio project to practice layered design, input validation, SQL storage, REST APIs and automated testing.
 
 ## Features
 
@@ -26,7 +26,7 @@ Built as a portfolio project to practice layered design, input validation, SQL s
 
 ### Data integrity and reliability
 
-- **Input validation** — Rejects invalid product data: wrong types, empty names or categories, non-positive or non-finite prices (such as `NaN` or `inf`), and negative stock.
+- **Input validation** — Rejects invalid product data: wrong types, empty names or categories, non-positive or non-finite prices (such as `NaN` or `inf`), negative stock, and prices above 1,000,000,000 or stock above 1,000,000.
 - **Duplicate prevention** — Product names must be unique; names are compared ignoring case and extra whitespace.
 - **Transactions and constraints** — Every change runs in a transaction, and the database itself rejects duplicate names, empty text, negative stock and non-positive prices.
 - **Exact amounts** — Prices are stored as integer cents, so totals have no floating-point errors.
@@ -101,19 +101,60 @@ Error: A product named 'Logitech Mouse' already exists
 
 Run `python main.py --help` or `python main.py <command> --help` for all options.
 
+## REST API
+
+Start the server from the project folder:
+
+```bash
+python -m fastapi dev api.py
+```
+
+It uses the same `inventory.db` as the command-line tool. Open <http://127.0.0.1:8000/docs> to see and try every endpoint in the browser.
+
+| Method | Path | What it does | Success | Errors |
+|---|---|---|---|---|
+| `GET` | `/products` | List all products | 200 | |
+| `GET` | `/products/{name}` | Get one product | 200 | 404 |
+| `POST` | `/products` | Add a product | 201 | 409, 422 |
+| `PATCH` | `/products/{name}/stock` | Add to or subtract from the stock | 200 | 404, 422 |
+| `DELETE` | `/products/{name}` | Move a product to the recycle bin and return it | 200 | 404 |
+
+- **404** — The product does not exist.
+- **409** — Another product already has that name.
+- **422** — The data is not valid, such as a negative price or a sale larger than the stock.
+
+For example, to sell two units:
+
+```text
+PATCH /products/Logitech Mouse/stock
+{"quantity": -2}
+
+200 OK
+{"name": "Logitech Mouse", "price": 25.99, "stock": 10, "category": "Electronics"}
+```
+
+Every error explains the reason in `detail`:
+
+```text
+404 Not Found
+{"detail": "Product 'Monitor' not found"}
+```
+
+**The API has no users or permissions yet.** It is meant to run on your own computer: anyone who can reach it can change or delete the products.
+
 ## Running the tests
 
 ```bash
 python -m pytest
 ```
 
-The suite covers the domain model, validation, database operations and constraints, JSON persistence (including simulated write failures) and the CLI.
+The suite covers the domain model, validation, database operations and constraints, JSON persistence (including simulated write failures), the CLI and the API.
 
 ## Project structure
 
 ```text
 main.py               Command-line interface (argparse)
-api.py                REST API (FastAPI), in progress
+api.py                REST API (FastAPI)
 database.py           SQLite storage: table, constraints and one function per operation
 product.py            Product model and list validation
 validation.py         Data validation and text normalization
@@ -126,18 +167,21 @@ The keys of the JSON file (`nombre`, `precio`, `stock`, `categoria`) are kept in
 
 ## Design decisions
 
-- **Layered design.** The CLI only parses arguments and displays results; `database.py` owns the SQL and `validation.py` the rules. Moving from JSON to SQLite changed where each command gets its data, not what the user sees, and the web API will reuse the same functions.
+- **Layered design.** The CLI and the API only receive requests and present results; `database.py` owns the SQL and `validation.py` the rules. Moving from JSON to SQLite changed where each command gets its data, not what the user sees, and the API was added on top of the same functions.
 - **Two lines of defense.** Python validates first and gives clear messages; the table constraints (`UNIQUE`, `CHECK`, `NOT NULL`) guarantee that invalid data is never stored, whatever code writes to it.
 - **One definition of "the same name".** A shared normalization function (case-insensitive, extra whitespace collapsed) produces the `name_key` and `category_key` columns, used for searching, filtering and duplicate detection. SQLite's own `LOWER` does not handle accented letters or repeated spaces.
 - **Deleting is reversible.** `delete` stores the deletion date instead of removing the row. A partial unique index (`WHERE deleted_at IS NULL`) keeps names unique among active products only, so a deleted name can be used again.
 - **The connection is a parameter.** Database functions receive an open connection instead of creating it, so tests use an in-memory database and the CLI a real file with the same code.
+- **Stock changes, not final values.** The API receives `{"quantity": -2}` instead of the new stock, so two sales at the same time are both applied. The table constraint guarantees that stock never goes below zero.
+- **One place for API errors.** Endpoints raise the same errors as the rest of the program, and exception handlers turn each type into its status code.
 - **Testable CLI.** `main()` receives its arguments and returns an exit code, so the CLI is tested directly with pytest (`capsys`, `monkeypatch`, `tmp_path`) without spawning processes.
 
 ## Roadmap
 
 - **v0.2** (released) — SQLite storage, JSON import/export, recycle bin, internal code translated to English
-- **v0.3** (in progress) — REST API with FastAPI: list, get, add, change stock and delete products
+- **v0.3** (released) — REST API with FastAPI: list, get, add, change stock and delete products
 - **v0.4** — Web frontend
+- **v0.5** — Users, permissions and online deployment
 
 ## License
 

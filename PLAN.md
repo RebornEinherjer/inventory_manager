@@ -9,6 +9,10 @@ English CLI built with argparse, English README, CI, LICENSE and the v0.1.0 tag.
 SQLite storage with constraints and transactions, one query per operation, prices in cents,
 JSON import and export, recycle bin (delete, trash, restore) and all code in English.
 
+## v0.3.0 (released Dec 28, 2026)
+REST API with FastAPI: list, get, add, change stock and delete products, with consistent errors
+(404, 409, 422), maximum price and stock, ProductNotFound and DuplicateProduct, and Python 3.11+.
+
 ## Status
 - [x] Git, .gitignore, pytest.ini, GitHub repository
 - [x] Shared `normalizar_texto` (collapses whitespace), used for searching and filtering
@@ -88,6 +92,9 @@ JSON import and export, recycle bin (delete, trash, restore) and all code in Eng
 | Dec 28 | Maximum price and stock are checked in Python only, not in the table | They are chosen limits that may change; a table constraint would need a migration to change them |
 | Dec 28 | The API receives the change in stock (`quantity`), not the final value | Two sales at the same time are both applied; a sale without enough stock is rejected |
 | Dec 28 | Deleting through the API returns the deleted product with a 200, instead of an empty 204 | The web page can show what was deleted and offer to undo it |
+| Dec 28 | Product names in API paths accept slashes (`{name:path}`) | A product such as `A/B cable` could be added but not read, changed or deleted |
+| Dec 28 | Users, permissions and deployment go in their own version, v0.5, after the web page | The goal is an app that could really be used; security should not be rushed, and nothing goes online without it |
+
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
 - [x] SQLite storage (sqlite3 module), one query per operation
@@ -108,11 +115,19 @@ Request validation, consistent error responses and tests with FastAPI's test cli
 - [x] Add a product, with a maximum price and stock
 - [x] Change the stock, with a maximum for the result
 - [x] Delete a product
-- [ ] README and v0.3.0 release
+- [x] README and v0.3.0 release
 
 ### v0.4 — Web frontend (target: Jan 3)
 - Small, polished web page that uses the API (HTML, CSS and JavaScript)
 - Search by filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
+
+### v0.5 — Users and deployment (no date yet)
+- Sign up, sign in and passwords stored safely
+- One inventory per user: every product has an owner, and names are unique per user
+- Schema migration for the new column
+- Persistent storage and backups
+- Demo user, so that anyone can try it without signing up
+- Two sales of the last unit at the same time: return 422 instead of 500 (stock is already safe thanks to the table constraint)
 
 ### Later
 - API endpoints for the category filter, low stock, total value and recycle bin
