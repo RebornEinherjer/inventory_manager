@@ -153,14 +153,20 @@ def test_change_stock_rejects_invalid_requests(
 
 def test_delete_product_returns_deleted_product(database_path):
     response = client.post(
-            "/products",
-            json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"},
-        )
+        "/products",
+        json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"},
+    )
     response = client.delete("/products/Logitech Mouse")
     assert response.status_code == 200
-    assert response.json() == {"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"}
+    assert response.json() == {
+        "name": "Logitech Mouse",
+        "price": 5,
+        "stock": 5,
+        "category": "Gaming",
+    }
     response = client.get("/products/Logitech Mouse")
     assert response.status_code == 404
+
 
 def test_delete_missing_product_returns_404(database_path):
     response = client.delete("/products/Monitor")
@@ -175,4 +181,23 @@ def test_get_product_with_slash_in_name(database_path):
     )
     response = client.get("/products/A/B cable")
     assert response.status_code == 200
-    assert response.json() == {"name": "A/B cable", "price": 5, "stock": 5, "category": "Audio"}
+    assert response.json() == {
+        "name": "A/B cable",
+        "price": 5,
+        "stock": 5,
+        "category": "Audio",
+    }
+
+
+def test_large_decimal_are_rounded_in_api(database_path):
+    response = client.post(
+        "/products",
+        json={"name": "A/B cable", "price": 10.999, "stock": 5, "category": "Audio"},
+    )
+    assert response.status_code == 201
+    assert response.json() == {
+        "name": "A/B cable",
+        "price": 11.0,
+        "stock": 5,
+        "category": "Audio",
+    }

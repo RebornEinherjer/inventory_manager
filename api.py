@@ -6,7 +6,7 @@ from database import (
     insert_product,
     open_database,
     change_stock,
-    delete_product
+    delete_product,
 )
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -31,11 +31,12 @@ app = FastAPI()
 
 @app.exception_handler(ProductNotFound)
 def handle_product_not_found(request, error):
-    return JSONResponse(status_code=404, content={"detail" : str(error)})
+    return JSONResponse(status_code=404, content={"detail": str(error)})
+
 
 @app.exception_handler(ValueError)
 def handle_value_error(request, error):
-    return JSONResponse(status_code=422, content={"detail" : str(error)})
+    return JSONResponse(status_code=422, content={"detail": str(error)})
 
 
 @app.exception_handler(DuplicateProduct)
@@ -71,7 +72,7 @@ def add_product(product: ProductInput):
     connection = open_database(DATABASE)
     try:
         insert_product(connection, new_product)
-        return new_product
+        return get_product(connection, new_product.name)
     finally:
         connection.close()
 
