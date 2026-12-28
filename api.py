@@ -5,6 +5,7 @@ from database import (
     get_product,
     insert_product,
     open_database,
+    change_stock
 )
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -17,6 +18,11 @@ class ProductInput(BaseModel):
     price: float
     stock: int
     category: str
+
+
+class QuantityInput(BaseModel):
+    quantity: int
+
 
 DATABASE = "inventory.db"
 app = FastAPI()
@@ -65,5 +71,15 @@ def add_product(product: ProductInput):
     try:
         insert_product(connection, new_product)
         return new_product
+    finally:
+        connection.close()
+
+
+@app.patch("/products/{name}/stock")
+def update_stock(name, value: QuantityInput):
+    connection = open_database(DATABASE)
+    try:
+        change_stock(connection, name, value.quantity)
+        return get_product(connection, name)
     finally:
         connection.close()

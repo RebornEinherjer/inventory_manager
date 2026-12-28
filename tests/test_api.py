@@ -65,3 +65,12 @@ def test_add_duplicate_product_returns_409(database_path):
     response = client.post("/products", json={"name": "Logitech Mouse", "price": 10, "stock": 5, "category": "Gaming"})
     assert response.status_code == 409
     assert response.json() == {"detail": "A product named 'Logitech Mouse' already exists"}
+
+
+def test_algo(database_path):
+    response = client.post("/products", json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"})
+    response = client.patch("/products/Logitech Mouse/stock", json={"quantity": -2})
+    assert response.status_code == 200
+    assert response.json() == {"name": "Logitech Mouse", "price": 5, "stock": 3, "category": "Gaming"}
+    response = client.get("/products/Logitech Mouse")
+    assert response.json() == {"name": "Logitech Mouse", "price": 5, "stock": 3, "category": "Gaming"}

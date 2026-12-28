@@ -86,6 +86,7 @@ JSON import and export, recycle bin (delete, trash, restore) and all code in Eng
 | Dec 27 | Python 3.10 dropped; the minimum is now 3.11 (replaces the Dec 20 decision) | It no longer receives security fixes and current FastAPI versions require 3.11 |
 | Dec 27 | The API uses English field names | It is a new interface; the Spanish keys only exist to open v0.1 files |
 | Dec 28 | Maximum price and stock are checked in Python only, not in the table | They are chosen limits that may change; a table constraint would need a migration to change them |
+| Dec 28 | The API receives the change in stock (`quantity`), not the final value | Two sales at the same time are both applied; a sale without enough stock is rejected |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
