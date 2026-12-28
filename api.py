@@ -53,7 +53,7 @@ def get_products():
         connection.close()
 
 
-@app.get("/products/{name}")
+@app.get("/products/{name:path}")
 def get_specific_product(name):
     connection = open_database(DATABASE)
     try:
@@ -76,7 +76,7 @@ def add_product(product: ProductInput):
         connection.close()
 
 
-@app.patch("/products/{name}/stock")
+@app.patch("/products/{name:path}/stock")
 def update_stock(name, value: QuantityInput):
     connection = open_database(DATABASE)
     try:
@@ -86,7 +86,7 @@ def update_stock(name, value: QuantityInput):
         connection.close()
 
 
-@app.delete("/products/{name}")
+@app.delete("/products/{name:path}")
 def delete_item(name):
     connection = open_database(DATABASE)
     try:
@@ -94,4 +94,3 @@ def delete_item(name):
         return deleted
     finally:
         connection.close()
-        

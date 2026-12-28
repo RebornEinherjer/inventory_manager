@@ -166,3 +166,13 @@ def test_delete_missing_product_returns_404(database_path):
     response = client.delete("/products/Monitor")
     assert response.status_code == 404
     assert response.json() == {"detail": "Product 'Monitor' not found"}
+
+
+def test_get_product_with_slash_in_name(database_path):
+    client.post(
+        "/products",
+        json={"name": "A/B cable", "price": 5, "stock": 5, "category": "Audio"},
+    )
+    response = client.get("/products/A/B cable")
+    assert response.status_code == 200
+    assert response.json() == {"name": "A/B cable", "price": 5, "stock": 5, "category": "Audio"}
