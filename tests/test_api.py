@@ -201,3 +201,9 @@ def test_large_decimal_are_rounded_in_api(database_path):
         "stock": 5,
         "category": "Audio",
     }
+
+
+def test_products_page_loads():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Inventory Manager" in response.text

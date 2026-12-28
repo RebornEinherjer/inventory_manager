@@ -1,15 +1,16 @@
 from database import (
     DuplicateProduct,
     ProductNotFound,
+    change_stock,
+    delete_product,
     get_all_products,
     get_product,
     insert_product,
     open_database,
-    change_stock,
-    delete_product,
 )
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from product import Product
 from pydantic import BaseModel
 
@@ -27,7 +28,6 @@ class QuantityInput(BaseModel):
 
 DATABASE = "inventory.db"
 app = FastAPI()
-
 
 @app.exception_handler(ProductNotFound)
 def handle_product_not_found(request, error):
@@ -95,3 +95,5 @@ def delete_item(name):
         return deleted
     finally:
         connection.close()
+
+app.mount("/", StaticFiles(directory="web", html=True), name="web")
