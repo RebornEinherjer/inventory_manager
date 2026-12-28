@@ -6,9 +6,10 @@ from product import Product
 
 client = TestClient(app)
 
+
 @pytest.fixture
 def database_path(tmp_path, monkeypatch):
-    path = tmp_path/"test.db"
+    path = tmp_path / "test.db"
     monkeypatch.setattr("api.DATABASE", path)
     return path
 
@@ -26,7 +27,9 @@ def test_list_products_returns_saved_products(database_path):
     connection.close()
     response = client.get("/products")
     assert response.status_code == 200
-    assert response.json() == [{"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}]
+    assert response.json() == [
+        {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
+    ]
 
 
 def test_get_product_by_name(database_path):
@@ -35,7 +38,12 @@ def test_get_product_by_name(database_path):
     connection.close()
     response = client.get("/products/Logitech Mouse")
     assert response.status_code == 200
-    assert response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
+    assert response.json() == {
+        "name": "Logitech Mouse",
+        "price": 150.99,
+        "stock": 5,
+        "category": "Gaming",
+    }
 
 
 def test_get_missing_product(database_path):
@@ -45,42 +53,116 @@ def test_get_missing_product(database_path):
 
 
 def test_api_saves_products(database_path):
-    response = client.post("/products", json={"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"})
+    response = client.post(
+        "/products",
+        json={
+            "name": "Logitech Mouse",
+            "price": 150.99,
+            "stock": 5,
+            "category": "Gaming",
+        },
+    )
     assert response.status_code == 201
-    assert response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
+    assert response.json() == {
+        "name": "Logitech Mouse",
+        "price": 150.99,
+        "stock": 5,
+        "category": "Gaming",
+    }
     new_response = client.get("/products/Logitech Mouse")
     assert new_response.status_code == 200
-    assert new_response.json() == {"name": "Logitech Mouse", "price": 150.99, "stock": 5, "category": "Gaming"}
+    assert new_response.json() == {
+        "name": "Logitech Mouse",
+        "price": 150.99,
+        "stock": 5,
+        "category": "Gaming",
+    }
 
 
 def test_api_rejects_invalid_values(database_path):
-    response = client.post("/products", json={"name": "Logitech Mouse", "price": -5, "stock": 5, "category": "Gaming"})
+    response = client.post(
+        "/products",
+        json={"name": "Logitech Mouse", "price": -5, "stock": 5, "category": "Gaming"},
+    )
     assert response.status_code == 422
     assert response.json() == {"detail": "Price must be greater than 0"}
 
 
 def test_add_duplicate_product_returns_409(database_path):
-    response = client.post("/products", json={"name": "Logitech Mouse", "price": 10, "stock": 5, "category": "Gaming"})
+    response = client.post(
+        "/products",
+        json={"name": "Logitech Mouse", "price": 10, "stock": 5, "category": "Gaming"},
+    )
     assert response.status_code == 201
-    response = client.post("/products", json={"name": "Logitech Mouse", "price": 10, "stock": 5, "category": "Gaming"})
+    response = client.post(
+        "/products",
+        json={"name": "Logitech Mouse", "price": 10, "stock": 5, "category": "Gaming"},
+    )
     assert response.status_code == 409
-    assert response.json() == {"detail": "A product named 'Logitech Mouse' already exists"}
+    assert response.json() == {
+        "detail": "A product named 'Logitech Mouse' already exists"
+    }
 
 
 def test_change_stock_returns_updated_product(database_path):
-    response = client.post("/products", json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"})
+    response = client.post(
+        "/products",
+        json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"},
+    )
     response = client.patch("/products/Logitech Mouse/stock", json={"quantity": -2})
     assert response.status_code == 200
-    assert response.json() == {"name": "Logitech Mouse", "price": 5, "stock": 3, "category": "Gaming"}
+    assert response.json() == {
+        "name": "Logitech Mouse",
+        "price": 5,
+        "stock": 3,
+        "category": "Gaming",
+    }
     response = client.get("/products/Logitech Mouse")
-    assert response.json() == {"name": "Logitech Mouse", "price": 5, "stock": 3, "category": "Gaming"}
+    assert response.json() == {
+        "name": "Logitech Mouse",
+        "price": 5,
+        "stock": 3,
+        "category": "Gaming",
+    }
 
 
-@pytest.mark.parametrize("quantity, code, route, detail",  [(5, 404 , "/products/Monitor/stock", "Product 'Monitor' not found"),
-(-6, 422, "/products/Logitech Mouse/stock", "The stock cannot be lower than 0" ), (999_996, 422, "/products/Logitech Mouse/stock", "Stock must be 1000000 or less")])
-def test_change_stock_rejects_invalid_requests(database_path, quantity, code, route, detail):
-    response = client.post("/products", json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"})
+@pytest.mark.parametrize(
+    "quantity, code, route, detail",
+    [
+        (5, 404, "/products/Monitor/stock", "Product 'Monitor' not found"),
+        (-6, 422, "/products/Logitech Mouse/stock", "The stock cannot be lower than 0"),
+        (
+            999_996,
+            422,
+            "/products/Logitech Mouse/stock",
+            "Stock must be 1000000 or less",
+        ),
+    ],
+)
+def test_change_stock_rejects_invalid_requests(
+    database_path, quantity, code, route, detail
+):
+    response = client.post(
+        "/products",
+        json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"},
+    )
     response = client.patch(route, json={"quantity": quantity})
     assert response.status_code == code
     assert response.json() == {"detail": detail}
 
+
+def test_delete_product_returns_deleted_product(database_path):
+    response = client.post(
+            "/products",
+            json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"},
+        )
+    response = client.delete("/products/Logitech Mouse")
+    assert response.status_code == 200
+    assert response.json() == {"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"}
+    response = client.get("/products/Logitech Mouse")
+    assert response.status_code == 404
+
+def test_delete_missing_product_returns_404(database_path):
+    response = client.delete("/products/Monitor")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Product 'Monitor' not found"}

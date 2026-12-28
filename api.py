@@ -5,7 +5,8 @@ from database import (
     get_product,
     insert_product,
     open_database,
-    change_stock
+    change_stock,
+    delete_product
 )
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -83,3 +84,14 @@ def update_stock(name, value: QuantityInput):
         return get_product(connection, name)
     finally:
         connection.close()
+
+
+@app.delete("/products/{name}")
+def delete_item(name):
+    connection = open_database(DATABASE)
+    try:
+        deleted = delete_product(connection, name)
+        return deleted
+    finally:
+        connection.close()
+        

@@ -87,7 +87,7 @@ JSON import and export, recycle bin (delete, trash, restore) and all code in Eng
 | Dec 27 | The API uses English field names | It is a new interface; the Spanish keys only exist to open v0.1 files |
 | Dec 28 | Maximum price and stock are checked in Python only, not in the table | They are chosen limits that may change; a table constraint would need a migration to change them |
 | Dec 28 | The API receives the change in stock (`quantity`), not the final value | Two sales at the same time are both applied; a sale without enough stock is rejected |
-
+| Dec 28 | Deleting through the API returns the deleted product with a 200, instead of an empty 204 | The web page can show what was deleted and offer to undo it |
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
 - [x] SQLite storage (sqlite3 module), one query per operation
@@ -106,8 +106,8 @@ Request validation, consistent error responses and tests with FastAPI's test cli
 - [x] List all products
 - [x] Get one product, with a 404 if it does not exist
 - [x] Add a product, with a maximum price and stock
-- [ ] Change the stock, with a maximum for the result
-- [ ] Delete a product
+- [x] Change the stock, with a maximum for the result
+- [x] Delete a product
 - [ ] README and v0.3.0 release
 
 ### v0.4 — Web frontend (target: Jan 3)
