@@ -94,6 +94,13 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 28 | Deleting through the API returns the deleted product with a 200, instead of an empty 204 | The web page can show what was deleted and offer to undo it |
 | Dec 28 | Product names in API paths accept slashes (`{name:path}`) | A product such as `A/B cable` could be added but not read, changed or deleted |
 | Dec 28 | Users, permissions and deployment go in their own version, v0.5, after the web page | The goal is an app that could really be used; security should not be rushed, and nothing goes online without it |
+| Dec 28 | v0.4 uses plain HTML, CSS and JavaScript, in `web/index.html`, `web/styles.css` and `web/app.js` | One page does not need a framework, and the basics come first |
+| Dec 28 | FastAPI serves the web page too | One command starts everything; from another address, the browser would block the requests (CORS) |
+| Dec 28 | Deleting in the page has no confirmation and offers "Undo"; it needs an endpoint to restore a product. If v0.4 runs late, a confirmation replaces it | Faster to use and still reversible; adding the product again would leave the old one in the recycle bin |
+| Dec 28 | Visual style inspired by Vercel, light only: black, white and grays, thin borders, no shadows, Geist font, black main button; color only for low stock and errors | Sober look, and color always means that something needs attention |
+| Dec 28 | Colors, font sizes and spacing are defined once, when the table is built, and reused in the whole page | Consistent from the start; changing one value updates every use |
+| Dec 28 | The page is in English and shows prices without a currency symbol, with thousands separators | Same language as the project, which does not define a currency |
+| Dec 28 | pytest covers the API and that the page loads; the interface is checked with a manual list | Automated JavaScript tests can wait |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -118,8 +125,16 @@ Request validation, consistent error responses and tests with FastAPI's test cli
 - [x] README and v0.3.0 release
 
 ### v0.4 — Web frontend (target: Jan 3)
-- Small, polished web page that uses the API (HTML, CSS and JavaScript)
-- Search by filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
+Small, polished web page that uses the API.
+- [ ] Price in the `POST /products` response matches the saved one
+- [ ] Empty page served by FastAPI
+- [ ] Product table with real data, and the base design (colors, font, sizes and spacing)
+- [ ] Search by filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
+- [ ] Add a product, showing the API errors (both 422 formats)
+- [ ] Change the stock
+- [ ] Delete with "Undo", and the endpoint to restore a product
+- [ ] Mobile layout and final details
+- [ ] README and v0.4.0 release
 
 ### v0.5 — Users and deployment (no date yet)
 - Sign up, sign in and passwords stored safely
@@ -130,7 +145,7 @@ Request validation, consistent error responses and tests with FastAPI's test cli
 - Two sales of the last unit at the same time: return 422 instead of 500 (stock is already safe thanks to the table constraint)
 
 ### Later
-- API endpoints for the category filter, low stock, total value and recycle bin
+- API endpoints for the category filter, low stock, total value and listing the recycle bin
 - Properties with setters or dataclasses
 - Avoid double validation in `from_dict`
 - Accent-insensitive matching with unicodedata
