@@ -1,8 +1,8 @@
 import sqlite3
 
 from product import Product
+from validation import MAX_STOCK, validate_products
 from validation import normalize_text as normalize
-from validation import validate_products
 
 LOW_STOCK_THRESHOLD = 3
 
@@ -100,6 +100,8 @@ def change_stock(connection, name, quantity):
         new_stock = to_change.stock + quantity
         if new_stock < 0:
             raise ValueError("The stock cannot be lower than 0")
+        if new_stock > MAX_STOCK:
+            raise ValueError("Stock must be 1000000 or less")
         sql_change = "UPDATE products SET stock = stock + ? WHERE name_key = ? AND deleted_at IS NULL"
         with connection:
             connection.execute(sql_change, (quantity, normalize(name)))

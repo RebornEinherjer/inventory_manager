@@ -408,3 +408,17 @@ def test_restore_with_new_name(connection, add_two_products):
     restore_product(connection, "Logitech Mouse", "Logitech G Pro X2 Mouse")
     products = get_all_products(connection)
     assert [product.name for product in products if "Mouse" in product.name] == ["Logitech G Pro X2 Mouse", "Logitech Mouse" ]
+
+
+def test_beyond_the_max_values_are_rejected(connection, add_two_products):
+    with pytest.raises(ValueError, match="Stock must be 1000000 or less"):
+        change_stock(connection,"Logitech Mouse", 999_996)
+    product = get_product(connection,"Logitech Mouse" )
+    assert product is not None
+    assert product.stock == 5
+
+def test_max_values_are_allowed(connection, add_two_products):
+    change_stock(connection,"Logitech Mouse", 999_995)
+    product = get_product(connection,"Logitech Mouse" )
+    assert product is not None
+    assert product.stock == 1000000
