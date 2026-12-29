@@ -102,6 +102,8 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 28 | The page is in English and shows prices without a currency symbol, with thousands separators | Same language as the project, which does not define a currency |
 | Dec 28 | pytest covers the API and that the page loads; the interface is checked with a manual list | Automated JavaScript tests can wait |
 | Dec 28 | Dark theme only, with a white main button; the rest of the style stays the same (replaces the light theme decided the same day) | The author prefers it and it causes less glare; colors are CSS variables, so a light version can be added later |
+| Dec 28 | One page with a single table for the whole inventory, without pagination or one table per category | Low stock is seen at a glance; pagination would also need changes in the API and the search |
+| Dec 28 | The search matches the name and the category, and shows a message when nothing matches | Typing "gaming" already works as a category filter; an empty table would look like an error |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -130,7 +132,7 @@ Small, polished web page that uses the API.
 - [x] Price in the `POST /products` response matches the saved one
 - [x] Empty page served by FastAPI
 - [ ] Product table with real data, and the base design (colors, font, sizes and spacing)
-- [ ] Search by filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
+- [ ] Search by name or category, with a message when nothing matches, filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
 - [ ] Add a product, showing the API errors (both 422 formats)
 - [ ] Change the stock
 - [ ] Delete with "Undo", and the endpoint to restore a product
@@ -147,6 +149,7 @@ Small, polished web page that uses the API.
 
 ### Later
 - API endpoints for the category filter, low stock, total value and listing the recycle bin
+- Category drop-down filter in the web page
 - Properties with setters or dataclasses
 - Avoid double validation in `from_dict`
 - Accent-insensitive matching with unicodedata
