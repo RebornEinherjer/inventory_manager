@@ -9,6 +9,9 @@
     --main-text-color: #ededed;
     --secondary-text-color: #a1a1a1;
     --background-color: #0a0a0a;
+    --font-size-title: 32px;
+    --font-size-normal:	16px;
+    --font-size-small: 14px;
 }
 
 .number {
@@ -19,6 +22,7 @@ body {
     background: var(--background-color);
     color: var(--main-text-color);
     font-family: Geist, system-ui, sans-serif;
+    font-size: var(--font-size-normal);
 }
 
 main {
@@ -28,6 +32,7 @@ main {
 
 h1 {
     border-bottom: 1px solid var(--border-color);
+    font-size: var(--font-size-title);
 }
 
 p {
@@ -46,6 +51,6 @@ td {
 th {
     text-align: left;
     color: var(--secondary-text-color);
-
+    font-size: var(--font-size-small);
 }
 
