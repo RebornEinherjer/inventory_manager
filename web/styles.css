@@ -12,6 +12,9 @@
     --font-size-title: 32px;
     --font-size-normal:	16px;
     --font-size-small: 14px;
+    --space-small: 12px;
+    --space-medium: 24px;
+    --space-large: 64px;
 }
 
 .number {
@@ -27,16 +30,19 @@ body {
 
 main {
     max-width: 800px;
-    margin: 64px auto;
+    margin: var(--space-large) auto;
 }
 
 h1 {
     border-bottom: 1px solid var(--border-color);
     font-size: var(--font-size-title);
+    padding-bottom: var(--space-small);
+
 }
 
 p {
     color: var(--secondary-text-color);
+    margin-bottom: var(--space-medium);
 }
 table{
     width: 100%;
@@ -44,7 +50,7 @@ table{
 }
 th,
 td {
-    padding: 12px;
+    padding: var(--space-small);
     border-bottom: 1px solid var(--border-color);
 }
 
