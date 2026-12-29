@@ -1,0 +1,24 @@
+:root {
+    --border-color: #eaeaea;
+    --text-color: #666666;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+th{
+    color: var(--text-color);
+    text-align: left;
+}
+h1{
+    border-bottom: 1px solid var(--border-color);
+
+}
+table{
+    border-collapse: collapse;
+}
+
+.number{
+    text-align: right;
+}
