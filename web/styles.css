@@ -1,24 +1,39 @@
 :root {
-    --border-color: #eaeaea;
-    --text-color: #666666;
+    --border-color: #2e2e2e;
+    --main-text-color: #ededed;
+    --secondary-text-color: #a1a1a1;
+    --background-color: #0a0a0a;
 }
 
-th, td {
+body {
+    background: var(--background-color);
+    color: var(--main-text-color);
+}
+
+p {
+    color: var(--secondary-text-color);
+}
+
+th,
+td {
     padding: 12px;
     border-bottom: 1px solid var(--border-color);
 }
-th{
-    color: var(--text-color);
+
+th {
     text-align: left;
-}
-h1{
-    border-bottom: 1px solid var(--border-color);
+    color: var(--secondary-text-color);
 
 }
-table{
+
+h1 {
+    border-bottom: 1px solid var(--border-color);
+}
+
+table {
     border-collapse: collapse;
 }
 
-.number{
+.number {
     text-align: right;
 }

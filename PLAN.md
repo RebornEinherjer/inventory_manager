@@ -101,6 +101,7 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 28 | Colors, font sizes and spacing are defined once, when the table is built, and reused in the whole page | Consistent from the start; changing one value updates every use |
 | Dec 28 | The page is in English and shows prices without a currency symbol, with thousands separators | Same language as the project, which does not define a currency |
 | Dec 28 | pytest covers the API and that the page loads; the interface is checked with a manual list | Automated JavaScript tests can wait |
+| Dec 28 | Dark theme only, with a white main button; the rest of the style stays the same (replaces the light theme decided the same day) | The author prefers it and it causes less glare; colors are CSS variables, so a light version can be added later |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -126,8 +127,8 @@ Request validation, consistent error responses and tests with FastAPI's test cli
 
 ### v0.4 — Web frontend (target: Jan 3)
 Small, polished web page that uses the API.
-- [ ] Price in the `POST /products` response matches the saved one
-- [ ] Empty page served by FastAPI
+- [x] Price in the `POST /products` response matches the saved one
+- [x] Empty page served by FastAPI
 - [ ] Product table with real data, and the base design (colors, font, sizes and spacing)
 - [ ] Search by filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
 - [ ] Add a product, showing the API errors (both 422 formats)
