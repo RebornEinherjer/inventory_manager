@@ -9,6 +9,7 @@
     --main-text-color: #ededed;
     --secondary-text-color: #a1a1a1;
     --background-color: #0a0a0a;
+    --warning-color: #f5a623;
     --font-size-title: 32px;
     --font-size-normal:	16px;
     --font-size-small: 14px;
@@ -19,6 +20,10 @@
 
 .number {
     text-align: right;
+}
+
+.low-stock{
+    color: var(--warning-color);
 }
 
 body {
