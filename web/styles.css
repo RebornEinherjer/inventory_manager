@@ -11,16 +11,32 @@
     --background-color: #0a0a0a;
 }
 
+.number {
+    text-align: right;
+}
+
 body {
     background: var(--background-color);
     color: var(--main-text-color);
     font-family: Geist, system-ui, sans-serif;
 }
 
+main {
+    max-width: 800px;
+    margin: 64px auto;
+}
+
+h1 {
+    border-bottom: 1px solid var(--border-color);
+}
+
 p {
     color: var(--secondary-text-color);
 }
-
+table{
+    width: 100%;
+    border-collapse: collapse;
+}
 th,
 td {
     padding: 12px;
@@ -33,14 +49,3 @@ th {
 
 }
 
-h1 {
-    border-bottom: 1px solid var(--border-color);
-}
-
-table {
-    border-collapse: collapse;
-}
-
-.number {
-    text-align: right;
-}
