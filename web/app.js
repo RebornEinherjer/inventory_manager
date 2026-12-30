@@ -23,7 +23,16 @@ function isLowStock(stock) {
 async function loadProducts() {
     const response = await fetch("/products");
     const apiProducts = await response.json();
-    for (const item of apiProducts) {
+    showProducts(apiProducts)
+    
+}
+
+function showProducts(productList) {
+    if (productList.length === 0){
+        const note = document.querySelector(".no-products");
+        note.hidden = false;
+    }
+    for (const item of productList) {
         const row = document.createElement("tr");
         document.querySelector("tbody").append(row);
         const stockCell = createNumberCell(item.stock);
