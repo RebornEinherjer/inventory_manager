@@ -23,18 +23,22 @@ function isLowStock(stock) {
 async function loadProducts() {
     const response = await fetch("/products");
     const apiProducts = await response.json();
-    showProducts(apiProducts)
+    showProducts(apiProducts);
     
 }
 
 function showProducts(productList) {
+    const tableBody = document.querySelector("tbody");
+    tableBody.replaceChildren();
+    const note = document.querySelector(".no-products");
     if (productList.length === 0){
-        const note = document.querySelector(".no-products");
         note.hidden = false;
+    } else{
+        note.hidden = true;
     }
     for (const item of productList) {
         const row = document.createElement("tr");
-        document.querySelector("tbody").append(row);
+        tableBody.append(row);
         const stockCell = createNumberCell(item.stock);
         row.append(createCell(item.name));
         row.append(createCell(item.category));
