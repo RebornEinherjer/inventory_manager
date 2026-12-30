@@ -10,12 +10,15 @@
     --secondary-text-color: #a1a1a1;
     --background-color: #0a0a0a;
     --warning-color: #f5a623;
+    --danger-color: #ff6166;
     --font-size-title: 32px;
     --font-size-normal:	16px;
     --font-size-small: 14px;
+    --space-extra-small: 8px;
     --space-small: 12px;
     --space-medium: 24px;
     --space-large: 64px;
+
 }
 
 .number {
@@ -24,6 +27,34 @@
 
 .low-stock{
     color: var(--warning-color);
+}
+.out-of-stock{
+    color: var(--danger-color);
+}
+
+.product-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.product-search{
+    font-family: inherit;
+    font-size: var(--font-size-small);
+    background: inherit;
+    color: var(--main-text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: var(--space-extra-small) var(--space-small);
+    width: 240px;
+    background-image:url("icons/search.svg");
+    background-repeat: no-repeat;
+    background-position: 10px center;
+    padding-left: 36px;
+}
+
+.product-search:focus-visible{
+    outline: 1px solid var(--secondary-text-color);
 }
 
 body {
