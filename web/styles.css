@@ -142,6 +142,17 @@ p {
     appearance: none;
 }
 
+.delete-button{
+    font: inherit;
+    color: var(--secondary-text-color);
+    background: transparent;
+    border: none;
+}
+
+.delete-button:hover{
+    color: var(--danger-color);
+}
+
 /* ----- 4. Table ----- */
 
 table {

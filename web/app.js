@@ -40,6 +40,14 @@ function createStockButton(text, name, quantity) {
     return button;
 }
 
+function createDeleteButton(name){
+    const button = document.createElement("button");
+    button.textContent = "Delete";
+    button.classList.add("delete-button");
+    button.addEventListener("click", () => deleteProduct(name));
+    return button    
+}
+
 function createStockInput(name, stock) {
     const input = document.createElement("input");
     input.required = true;
@@ -72,6 +80,17 @@ async function changeStock(name, quantity) {
     }
 }
 
+async function deleteProduct(name) {
+    const url = `/products/${encodeURIComponent(name)}`;
+    const response = await fetch(
+        url, {
+        method: "DELETE"
+        }
+    );
+    if (response.status === 200){
+        loadProducts(); 
+    }
+}
 
 // ----- 3. Load and show the products -----
 
@@ -117,6 +136,9 @@ function showProducts(productList) {
         stockCell.classList.add("stock-cell");
         row.append(stockCell);
         row.append(createNumberCell(formatPrice(item.price)));
+        const deleteCell = createCell("");
+        deleteCell.append(createDeleteButton(item.name))
+        row.append(deleteCell)
     }
 }
 
