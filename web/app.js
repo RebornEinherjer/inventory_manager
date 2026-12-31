@@ -5,7 +5,7 @@ let allProducts = [];
 const searchInput = document.querySelector(".product-search");
 const addDialog = document.querySelector(".add-dialog");
 const addProductForm = document.querySelector(".add-product-form");
-
+const formError = document.querySelector(".form-error")
 
 // ----- 2. Small helpers -----
 
@@ -91,6 +91,8 @@ function searchProducts() {
 // ----- 5. Add a product -----
 
 function openAddProduct() {
+    addProductForm.reset();
+    formError.hidden = true;
     addDialog.showModal();
 }
 
@@ -100,7 +102,7 @@ function closeAddProduct() {
 
 async function addProduct(event) {
     event.preventDefault();
-
+    formError.hidden = true
     const data = new FormData(addProductForm);
     const toAdd = {
         name: data.get("name"),
@@ -116,7 +118,10 @@ async function addProduct(event) {
     if(response.status === 201){
         loadProducts();
         closeAddProduct();
-        addProductForm.reset();
+    } else{
+        const error = await response.json();
+        formError.textContent = error.detail;
+        formError.hidden = false;
     }
 }
 
