@@ -32,11 +32,27 @@
     color: var(--danger-color);
 }
 
-.product-header{
+.product-header, .title-row{
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
+
+.title-row{
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: var(--space-small);
+}
+
+.product-add{
+    font-family: inherit;
+    font-size: var(--font-size-small);
+    background: var(--main-text-color);
+    color: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: var(--space-extra-small) var(--space-small);
+}
+
 
 .product-search{
     font-family: inherit;
@@ -57,6 +73,8 @@
     outline: 1px solid var(--secondary-text-color);
 }
 
+
+
 body {
     background: var(--background-color);
     color: var(--main-text-color);
@@ -70,10 +88,7 @@ main {
 }
 
 h1 {
-    border-bottom: 1px solid var(--border-color);
     font-size: var(--font-size-title);
-    padding-bottom: var(--space-small);
-
 }
 
 p {
