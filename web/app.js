@@ -49,25 +49,25 @@ function createStockInput(name, stock) {
     input.type = "number";
     input.classList.add("stock-input");
     input.addEventListener("change", () => {
-        if (input.checkValidity()){
+        if (input.checkValidity()) {
             changeStock(name, Number(input.value) - stock)
-        } else{
+        } else {
             input.value = stock;
         };
     });
     return input;
 }
- 
+
 async function changeStock(name, quantity) {
     const url = `/products/${encodeURIComponent(name)}/stock`;
-    const response = await fetch(   
-        url, { 
+    const response = await fetch(
+        url, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({quantity: quantity})
-        }
+        body: JSON.stringify({ quantity: quantity })
+    }
     );
-    if(response.status === 200){
+    if (response.status === 200) {
         loadProducts();
     }
 }
@@ -100,12 +100,12 @@ function showProducts(productList) {
     for (const item of productList) {
         const row = document.createElement("tr");
         tableBody.append(row);
-        const stockCell = createNumberCell("");
+        const stockCell = createCell("");
 
         stockCell.append(
-        createStockButton("-", item.name, -1), 
-        createStockInput(item.name, item.stock), 
-        createStockButton("+", item.name, +1));
+            createStockButton("-", item.name, -1),
+            createStockInput(item.name, item.stock),
+            createStockButton("+", item.name, +1));
 
         row.append(createCell(item.name));
         row.append(createCell(item.category));
@@ -114,6 +114,7 @@ function showProducts(productList) {
         } else if (isLowStock(item.stock)) {
             stockCell.classList.add("low-stock");
         }
+        stockCell.classList.add("stock-cell");
         row.append(stockCell);
         row.append(createNumberCell(formatPrice(item.price)));
     }
