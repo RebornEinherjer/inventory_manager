@@ -110,17 +110,22 @@ async function addProduct(event) {
         stock: Number(data.get("stock")),
         price: Number(data.get("price")),
     };
-    const response = await fetch("/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toAdd)
-    });
-    if(response.status === 201){
-        loadProducts();
-        closeAddProduct();
-    } else{
-        const error = await response.json();
-        formError.textContent = error.detail;
+    try {
+        const response = await fetch("/products", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(toAdd)
+        });
+        if (response.status === 201) {
+            loadProducts();
+            closeAddProduct();
+        } else {
+            const error = await response.json();
+            formError.textContent = error.detail;
+            formError.hidden = false;
+        }
+    } catch {
+        formError.textContent = "Could not connect to the server";
         formError.hidden = false;
     }
 }
