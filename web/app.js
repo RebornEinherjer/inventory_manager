@@ -1,3 +1,5 @@
+let allProducts = [];
+
 function createCell(text) {
     const newCell = document.createElement("td");
     newCell.textContent = text;
@@ -22,8 +24,8 @@ function isLowStock(stock) {
 }
 async function loadProducts() {
     const response = await fetch("/products");
-    const apiProducts = await response.json();
-    showProducts(apiProducts);
+    allProducts = await response.json();
+    showProducts(allProducts);
 
 }
 
@@ -33,6 +35,12 @@ function showProducts(productList) {
     const note = document.querySelector(".no-products");
     if (productList.length === 0) {
         note.hidden = false;
+        if (allProducts.length === 0) {
+            note.textContent = "No products yet";
+        } else {
+            note.textContent = `No products match "${searchInput.value}"`;
+        }
+
     } else {
         note.hidden = true;
     }
@@ -53,10 +61,23 @@ function showProducts(productList) {
     }
 }
 
+
 const searchInput = document.querySelector(".product-search");
 
-function searchProducts(){
-    console.log(searchInput.value);
-}
 searchInput.addEventListener("input", searchProducts);
+
+function searchProducts() {
+    const inInventory = allProducts.filter(matchesSearch);
+    showProducts(inInventory);
+
+}
+
+
+
+function matchesSearch(product) {
+    const userInput = searchInput.value.toLocaleLowerCase()
+    return product.name.toLocaleLowerCase().includes(userInput) || product.category.toLocaleLowerCase().includes(userInput)
+}
+
+
 loadProducts();
