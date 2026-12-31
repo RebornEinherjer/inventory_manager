@@ -5,7 +5,7 @@ let allProducts = [];
 const searchInput = document.querySelector(".product-search");
 const addDialog = document.querySelector(".add-dialog");
 const addProductForm = document.querySelector(".add-product-form");
-const formError = document.querySelector(".form-error")
+const formError = document.querySelector(".form-error");
 
 // ----- 2. Small helpers -----
 
@@ -30,6 +30,27 @@ function formatPrice(price) {
 
 function isLowStock(stock) {
     return stock <= 3;
+}
+
+function createStockButton(text, name, quantity) {
+    const button = document.createElement("button");
+    button.textContent = text;
+    button.classList.add("stock-button");
+    button.addEventListener("click", () => changeStock(name, quantity));
+    return button;
+}
+
+function createStockInput(stock) {
+    const input = document.createElement("input");
+    input.value = stock;
+    input.type = "number";
+    input.classList.add("stock-input");
+    return input;
+
+}
+
+function changeStock(name, quantity) {
+    console.log(name, quantity);
 }
 
 
@@ -60,7 +81,13 @@ function showProducts(productList) {
     for (const item of productList) {
         const row = document.createElement("tr");
         tableBody.append(row);
-        const stockCell = createNumberCell(item.stock);
+        const stockCell = createNumberCell("");
+
+        stockCell.append(
+        createStockButton("-", item.name, -1), 
+        createStockInput(item.stock), 
+        createStockButton("+", item.name, +1));
+
         row.append(createCell(item.name));
         row.append(createCell(item.category));
         if (item.stock === 0) {
@@ -121,7 +148,11 @@ async function addProduct(event) {
             closeAddProduct();
         } else {
             const error = await response.json();
-            formError.textContent = error.detail;
+            if (Array.isArray(error.detail)) {
+                formError.textContent = "Please check the fields";
+            } else {
+                formError.textContent = error.detail;
+            }
             formError.hidden = false;
         }
     } catch {
