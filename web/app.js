@@ -48,9 +48,19 @@ function createStockInput(stock) {
     return input;
 
 }
-
-function changeStock(name, quantity) {
-    console.log(name, quantity);
+ 
+async function changeStock(name, quantity) {
+    const url = `/products/${encodeURIComponent(name)}/stock`;
+    const response = await fetch(   
+        url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({quantity: quantity})
+        }
+    );
+    if(response.status === 200){
+        loadProducts();
+    }
 }
 
 
