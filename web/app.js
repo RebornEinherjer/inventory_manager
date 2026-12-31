@@ -1,4 +1,13 @@
+// ----- 1. Shared data and page elements -----
+
 let allProducts = [];
+
+const searchInput = document.querySelector(".product-search");
+const addDialog = document.querySelector(".add-dialog");
+const addProductForm = document.querySelector(".add-product-form");
+
+
+// ----- 2. Small helpers -----
 
 function createCell(text) {
     const newCell = document.createElement("td");
@@ -22,16 +31,20 @@ function formatPrice(price) {
 function isLowStock(stock) {
     return stock <= 3;
 }
+
+
+// ----- 3. Load and show the products -----
+
 async function loadProducts() {
     const response = await fetch("/products");
     allProducts = await response.json();
     showProducts(allProducts);
-
 }
 
 function showProducts(productList) {
     const tableBody = document.querySelector("tbody");
     tableBody.replaceChildren();
+
     const note = document.querySelector(".no-products");
     if (productList.length === 0) {
         note.hidden = false;
@@ -40,10 +53,10 @@ function showProducts(productList) {
         } else {
             note.textContent = `No products match "${searchInput.value}"`;
         }
-
     } else {
         note.hidden = true;
     }
+
     for (const item of productList) {
         const row = document.createElement("tr");
         tableBody.append(row);
@@ -51,8 +64,7 @@ function showProducts(productList) {
         row.append(createCell(item.name));
         row.append(createCell(item.category));
         if (item.stock === 0) {
-            stockCell.classList.add("out-of-stock")
-
+            stockCell.classList.add("out-of-stock");
         } else if (isLowStock(item.stock)) {
             stockCell.classList.add("low-stock");
         }
@@ -62,22 +74,49 @@ function showProducts(productList) {
 }
 
 
-const searchInput = document.querySelector(".product-search");
+// ----- 4. Search -----
 
-searchInput.addEventListener("input", searchProducts);
+function matchesSearch(product) {
+    const userInput = searchInput.value.trim().toLocaleLowerCase();
+    return product.name.toLocaleLowerCase().includes(userInput)
+        || product.category.toLocaleLowerCase().includes(userInput);
+}
 
 function searchProducts() {
     const inInventory = allProducts.filter(matchesSearch);
     showProducts(inInventory);
-
 }
 
 
+// ----- 5. Add a product -----
 
-function matchesSearch(product) {
-    const userInput = searchInput.value.toLocaleLowerCase()
-    return product.name.toLocaleLowerCase().includes(userInput) || product.category.toLocaleLowerCase().includes(userInput)
+function openAddProduct() {
+    addDialog.showModal();
 }
 
+function closeAddProduct() {
+    addDialog.close();
+}
+
+function addProduct(event) {
+    event.preventDefault();
+
+    const data = new FormData(addProductForm);
+    const toAdd = {
+        name: data.get("name"),
+        category: data.get("category"),
+        stock: Number(data.get("stock")),
+        price: Number(data.get("price")),
+    };
+    console.log(toAdd);
+}
+
+
+// ----- 6. Start: what runs when the page opens -----
+
+searchInput.addEventListener("input", searchProducts);
+document.querySelector(".product-add").addEventListener("click", openAddProduct);
+document.querySelector(".cancel-button").addEventListener("click", closeAddProduct);
+addProductForm.addEventListener("submit", addProduct);
 
 loadProducts();
