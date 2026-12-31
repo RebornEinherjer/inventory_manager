@@ -98,7 +98,7 @@ function closeAddProduct() {
     addDialog.close();
 }
 
-function addProduct(event) {
+async function addProduct(event) {
     event.preventDefault();
 
     const data = new FormData(addProductForm);
@@ -108,7 +108,12 @@ function addProduct(event) {
         stock: Number(data.get("stock")),
         price: Number(data.get("price")),
     };
-    console.log(toAdd);
+    const response = await fetch("/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(toAdd)
+    });
+    console.log(response.status);
 }
 
 
