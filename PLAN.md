@@ -104,6 +104,9 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 28 | Dark theme only, with a white main button; the rest of the style stays the same (replaces the light theme decided the same day) | The author prefers it and it causes less glare; colors are CSS variables, so a light version can be added later |
 | Dec 28 | One page with a single table for the whole inventory, without pagination or one table per category | Low stock is seen at a glance; pagination would also need changes in the API and the search |
 | Dec 28 | The search matches the name and the category, and shows a message when nothing matches | Typing "gaming" already works as a category filter; an empty table would look like an error |
+| Dec 30 | Products with no stock are shown in red and low stock in amber | Out of stock is more urgent than running low |
+| Dec 30 | v0.5 is split: first the deployment on a local Linux virtual machine, then users and the public deployment in v0.6 (replaces the scope set on Dec 28) | The deployment can be practiced for free and without risk; the app is not published on the internet until it has sign in |
+| Dec 30 | The sales analysis will be a separate project that can read the data of this one | Each project can be understood and used on its own, and together they show two systems working with each other |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -131,7 +134,7 @@ Request validation, consistent error responses and tests with FastAPI's test cli
 Small, polished web page that uses the API.
 - [x] Price in the `POST /products` response matches the saved one
 - [x] Empty page served by FastAPI
-- [ ] Product table with real data, and the base design (colors, font, sizes and spacing)
+- [x] Product table with real data, and the base design (colors, font, sizes and spacing)
 - [ ] Search by name or category, with a message when nothing matches, filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
 - [ ] Add a product, showing the API errors (both 422 formats)
 - [ ] Change the stock
@@ -139,13 +142,27 @@ Small, polished web page that uses the API.
 - [ ] Mobile layout and final details
 - [ ] README and v0.4.0 release
 
-### v0.5 — Users and deployment (no date yet)
+### v0.5 — Deployment on a local Linux machine (January)
+Run the app as a real service inside a virtual machine, without access from the internet.
+- Linux virtual machine with SSH keys, users and permissions
+- App running as a service that starts by itself and recovers from failures (systemd)
+- Nginx in front of the API
+- Firewall with only the needed ports open
+- Persistent storage and automatic backups, including a restore test
+- Deployment guide in the README
+
+### v0.6 — Users and public deployment (after February)
 - Sign up, sign in and passwords stored safely
 - One inventory per user: every product has an owner, and names are unique per user
 - Schema migration for the new column
-- Persistent storage and backups
 - Demo user, so that anyone can try it without signing up
 - Two sales of the last unit at the same time: return 422 instead of 500 (stock is already safe thanks to the table constraint)
+- Public server with a domain and HTTPS
+
+### v0.7 — Stock movements log (after v0.6)
+Needed by the sales analysis: today only the current stock is saved, not how it got there.
+- New table with the date, product, quantity, reason (sale, purchase, damage or correction) and unit price of every change
+- Endpoint to read the movements
 
 ### Later
 - API endpoints for the category filter, low stock, total value and listing the recycle bin
@@ -154,11 +171,13 @@ Small, polished web page that uses the API.
 - Avoid double validation in `from_dict`
 - Accent-insensitive matching with unicodedata
 - Schema migrations for databases that already contain data
-- Per-product minimum stock; stock movements log and reorder point
+- Per-product minimum stock and reorder point
 - Merge stock when adding an existing product
 - `--dry-run` option for commands that modify the inventory
 - Unique temporary file names (tempfile); .bak backup copies
 
 ## Next projects
-- Sales analysis (Pandas, SQL and data visualization)
+- Sales analysis (Pandas, SQL and data visualization), in its own repository
+  - Works alone with any CSV file; developed first with a public dataset
+  - Then reads the movements of Inventory Manager and suggests when to restock each product
 - Network monitor (sockets, DNS, ICMP, history and alerts)
