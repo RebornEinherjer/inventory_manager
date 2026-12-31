@@ -1,81 +1,33 @@
+/* ----- 1. Font and variables ----- */
+
 @font-face {
-  font-family: Geist;
-  src: url("fonts/Geist-Variable.woff2");
-  font-weight: 100 900;
+    font-family: Geist;
+    src: url("fonts/Geist-Variable.woff2");
+    font-weight: 100 900;
 }
 
 :root {
+    --background-color: #0a0a0a;
     --border-color: #2e2e2e;
     --main-text-color: #ededed;
     --secondary-text-color: #a1a1a1;
-    --background-color: #0a0a0a;
     --warning-color: #f5a623;
     --danger-color: #ff6166;
+
     --font-size-title: 32px;
-    --font-size-normal:	16px;
+    --font-size-normal: 16px;
     --font-size-small: 14px;
+
     --space-extra-small: 8px;
     --space-small: 12px;
     --space-medium: 24px;
     --space-large: 64px;
 
-}
-
-.number {
-    text-align: right;
-}
-
-.low-stock{
-    color: var(--warning-color);
-}
-.out-of-stock{
-    color: var(--danger-color);
-}
-
-.product-header, .title-row{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.title-row{
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: var(--space-small);
-}
-
-.product-add{
-    font-family: inherit;
-    font-size: var(--font-size-small);
-    background: var(--main-text-color);
-    color: var(--background-color);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: var(--space-extra-small) var(--space-small);
+    --border-radius: 6px;
 }
 
 
-.product-search{
-    font-family: inherit;
-    font-size: var(--font-size-small);
-    background: inherit;
-    color: var(--main-text-color);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: var(--space-extra-small) var(--space-small);
-    width: 240px;
-    background-image:url("icons/search.svg");
-    background-repeat: no-repeat;
-    background-position: 10px center;
-    padding-left: 36px;
-}
-
-.product-search:focus-visible{
-    outline: 1px solid var(--secondary-text-color);
-}
-
-.form-error{
-    color: var(--danger-color);
-}
+/* ----- 2. Whole page ----- */
 
 body {
     background: var(--background-color);
@@ -97,10 +49,56 @@ p {
     color: var(--secondary-text-color);
     margin-bottom: var(--space-medium);
 }
-table{
+
+
+/* ----- 3. Top of the page: title, button and search ----- */
+
+.title-row,
+.product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.title-row {
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: var(--space-small);
+}
+
+/* Shared by buttons and text boxes */
+.product-add,
+.product-search {
+    font-family: inherit;
+    font-size: var(--font-size-small);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-extra-small) var(--space-small);
+}
+
+.product-add {
+    background: var(--main-text-color);
+    color: var(--background-color);
+}
+
+.product-search {
+    width: 240px;
+    padding-left: 36px;
+    color: var(--main-text-color);
+    background: var(--background-color) url("icons/search.svg") no-repeat 12px center;
+}
+
+.product-search:focus-visible {
+    outline: 1px solid var(--secondary-text-color);
+}
+
+
+/* ----- 4. Table ----- */
+
+table {
     width: 100%;
     border-collapse: collapse;
 }
+
 th,
 td {
     padding: var(--space-small);
@@ -113,3 +111,46 @@ th {
     font-size: var(--font-size-small);
 }
 
+.number {
+    text-align: right;
+}
+
+.low-stock {
+    color: var(--warning-color);
+}
+
+.out-of-stock {
+    color: var(--danger-color);
+}
+
+
+/* ----- 5. Dialog to add a product ----- */
+
+.add-dialog {
+    width: 360px;
+    padding: var(--space-medium);
+    background: var(--background-color);
+    color: var(--main-text-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+}
+
+.add-product-form,
+label {
+    display: flex;
+    flex-direction: column;
+}
+
+.add-product-form {
+    gap: var(--space-medium);
+}
+
+label {
+    gap: var(--space-extra-small);
+    font-size: var(--font-size-small);
+    color: var(--secondary-text-color);
+}
+
+.form-error {
+    color: var(--danger-color);
+}
