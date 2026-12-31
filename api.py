@@ -7,6 +7,7 @@ from database import (
     get_product,
     insert_product,
     open_database,
+    restore_product,
 )
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -96,4 +97,15 @@ def delete_item(name):
     finally:
         connection.close()
 
+@app.post("/products/{name:path}/restore")
+def restore_item(name):
+    connection = open_database(DATABASE)
+    try:
+        restored = restore_product(connection, name)
+        return restored
+    finally:
+        connection.close()
+        
 app.mount("/", StaticFiles(directory="web", html=True), name="web")
+
+

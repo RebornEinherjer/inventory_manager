@@ -207,3 +207,39 @@ def test_products_page_loads():
     response = client.get("/")
     assert response.status_code == 200
     assert "Inventory Manager" in response.text
+
+
+def test_restore_product_brings_it_back(database_path):
+    client.post(
+        "/products",
+        json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"},
+    )
+    response = client.delete("/products/Logitech Mouse")
+    assert response.status_code == 200
+    restore_restores = client.post("/products/Logitech Mouse/restore")
+    assert restore_restores.status_code == 200
+    assert restore_restores.json() == {"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"}
+    restored = client.get("/products/Logitech Mouse")
+    assert restored.status_code == 200
+
+
+def test_restore_product_not_in_bin_fails(database_path):
+    restore = client.post("/products/Logitech Mouse/restore")
+    assert restore.status_code == 404
+
+
+def test_restore_and_add_deleted_product_fails(database_path):
+    client.post(
+        "/products",
+        json={"name": "Logitech Mouse", "price": 5, "stock": 5, "category": "Gaming"},
+    )
+    client.delete("/products/Logitech Mouse")
+    client.post(
+        "/products",
+        json={"name": "Logitech Mouse", "price": 150, "stock": 10, "category": "Gaming"},
+    )
+    restore = client.post("/products/Logitech Mouse/restore")
+    assert restore.status_code == 409
+    stored = client.get("/products/Logitech Mouse")
+    assert stored.json() == {"name": "Logitech Mouse", "price": 150, "stock": 10, "category": "Gaming"}
+
