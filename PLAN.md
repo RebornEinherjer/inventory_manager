@@ -107,6 +107,10 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 30 | Products with no stock are shown in red and low stock in amber | Out of stock is more urgent than running low |
 | Dec 30 | v0.5 is split: first the deployment on a local Linux virtual machine, then users and the public deployment in v0.6 (replaces the scope set on Dec 28) | The deployment can be practiced for free and without risk; the app is not published on the internet until it has sign in |
 | Dec 30 | The sales analysis will be a separate project that can read the data of this one | Each project can be understood and used on its own, and together they show two systems working with each other |
+| Dec 31 | Stock is changed with − and + in each row, or by typing the new number; the page sends the difference to the API | Buttons alone would need 1,230 clicks to go from 1,250 to 20 |
+| Dec 31 | An empty or invalid stock is not saved and the previous number comes back | An empty box counts as 0 and would erase the stock without warning |
+| Dec 31 | Deleting asks for confirmation and also offers "Undo" (replaces the Dec 28 decision of no confirmation) | New users know what will happen before it does, and a mistake can still be undone |
+| Dec 31 | A product is restored with `POST /products/{name}/restore` | Same style as `/stock`; it reuses `restore_product` and recovers the last one deleted with that name |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -135,10 +139,14 @@ Small, polished web page that uses the API.
 - [x] Price in the `POST /products` response matches the saved one
 - [x] Empty page served by FastAPI
 - [x] Product table with real data, and the base design (colors, font, sizes and spacing)
-- [ ] Search by name or category, with a message when nothing matches, filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
-- [ ] Add a product, showing the API errors (both 422 formats)
-- [ ] Change the stock
-- [ ] Delete with "Undo", and the endpoint to restore a product
+- [x] Search by name or category, with a message when nothing matches, filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
+- [x] Add a product, showing the API errors (both 422 formats)
+- [x] Change the stock
+- [ ] Delete with confirmation and "Undo"
+  - [x] Endpoint to restore a product
+  - [x] Delete button in each row
+  - [ ] Confirmation dialog
+  - [ ] "Undo" notice
 - [ ] Mobile layout and final details
 - [ ] README and v0.4.0 release
 
