@@ -40,13 +40,22 @@ function createStockButton(text, name, quantity) {
     return button;
 }
 
-function createStockInput(stock) {
+function createStockInput(name, stock) {
     const input = document.createElement("input");
+    input.required = true;
+    input.min = 0;
+    input.max = 1000000;
     input.value = stock;
     input.type = "number";
     input.classList.add("stock-input");
+    input.addEventListener("change", () => {
+        if (input.checkValidity()){
+            changeStock(name, Number(input.value) - stock)
+        } else{
+            input.value = stock;
+        };
+    });
     return input;
-
 }
  
 async function changeStock(name, quantity) {
@@ -95,7 +104,7 @@ function showProducts(productList) {
 
         stockCell.append(
         createStockButton("-", item.name, -1), 
-        createStockInput(item.stock), 
+        createStockInput(item.name, item.stock), 
         createStockButton("+", item.name, +1));
 
         row.append(createCell(item.name));
