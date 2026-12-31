@@ -113,9 +113,12 @@ async function addProduct(event) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(toAdd)
     });
-    console.log(response.status);
+    if(response.status === 201){
+        loadProducts();
+        closeAddProduct();
+        addProductForm.reset();
+    }
 }
-
 
 // ----- 6. Start: what runs when the page opens -----
 
