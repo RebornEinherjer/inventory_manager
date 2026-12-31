@@ -52,7 +52,7 @@ function createStockInput(stock) {
 async function changeStock(name, quantity) {
     const url = `/products/${encodeURIComponent(name)}/stock`;
     const response = await fetch(   
-        url, {
+        url, { 
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({quantity: quantity})
@@ -69,7 +69,7 @@ async function changeStock(name, quantity) {
 async function loadProducts() {
     const response = await fetch("/products");
     allProducts = await response.json();
-    showProducts(allProducts);
+    searchProducts();
 }
 
 function showProducts(productList) {
