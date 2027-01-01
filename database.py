@@ -109,6 +109,39 @@ def change_stock(connection, name, quantity):
         raise ProductNotFound(f"Product {name!r} not found")
 
 
+def update_product(connection, name, new_name, price, category):
+    to_update = get_product(connection, name)
+    if to_update is None:
+        raise ProductNotFound(f"Product {name!r} not found")
+
+    # Creating the product validates the new values
+    updated = Product(new_name, price, to_update.stock, category)
+
+    if normalize(new_name) != normalize(name):
+        existing = get_product(connection, new_name)
+        if existing is not None:
+            raise DuplicateProduct(f"A product named {existing.name!r} already exists")
+
+    sql_change = (
+        "UPDATE products"
+        " SET name_key = ?, name = ?, price_cents = ?, category_key = ?, category = ?"
+        " WHERE name_key = ? AND deleted_at IS NULL"
+    )
+    with connection:
+        connection.execute(
+            sql_change,
+            (
+                normalize(updated.name),
+                updated.name,
+                price_to_cents(updated.price),
+                normalize(updated.category),
+                updated.category,
+                normalize(name),
+            ),
+        )
+    return get_product(connection, updated.name)
+
+
 def delete_product(connection, name):
     to_delete = get_product(connection, name)
     if to_delete is None:

@@ -18,6 +18,7 @@ from database import (
     price_to_cents,
     restore_product,
     row_to_product,
+    update_product,
 )
 from product import Product
 
@@ -422,3 +423,58 @@ def test_max_values_are_allowed(connection, add_two_products):
     product = get_product(connection,"Logitech Mouse" )
     assert product is not None
     assert product.stock == 1000000
+
+
+def test_update_product_changes_everything_but_the_stock(connection, add_two_products):
+    updated = update_product(connection, "Logitech Mouse", "G Pro Mouse", 99.5, "Office")
+    assert updated.to_dict() == {
+        "nombre": "G Pro Mouse", "precio": 99.5, "stock": 5, "categoria": "Office"
+    }
+    assert get_product(connection, "Logitech Mouse") is None
+    untouched = get_product(connection, "Razer Keyboard")
+    assert untouched is not None
+    assert untouched.price == 180
+
+
+def test_update_product_can_fix_only_the_capital_letters(connection, add_two_products):
+    updated = update_product(connection, "Logitech Mouse", "LOGITECH mouse", 150, "Gamer")
+    assert updated.name == "LOGITECH mouse"
+
+
+def test_update_product_also_changes_the_category_filter(connection, add_two_products):
+    update_product(connection, "Logitech Mouse", "Logitech Mouse", 150, "Office")
+    found = get_products_by_category(connection, "office")
+    assert [product.name for product in found] == ["Logitech Mouse"]
+
+
+@pytest.mark.parametrize(
+    "name, new_name, price, message, error",
+    [
+        ("Monitor", "Screen", 100, "'Monitor' not found", ProductNotFound),
+        ("Logitech Mouse", "razer  KEYBOARD", 100, "already exists", DuplicateProduct),
+        ("Logitech Mouse", "   ", 100, "cannot be empty", ValueError),
+        ("Logitech Mouse", "Logitech Mouse", -1, "(?i)price", ValueError),
+        ("Logitech Mouse", "Logitech Mouse", 0.001, "at least 0.01", ValueError),
+    ],
+)
+def test_update_product_rejects_invalid_changes(
+    connection, add_two_products, name, new_name, price, message, error
+):
+    with pytest.raises(error, match=message):
+        update_product(connection, name, new_name, price, "Gamer")
+
+    unchanged = get_product(connection, "Logitech Mouse")
+    assert unchanged is not None
+    assert unchanged.price == 150
+
+
+def test_update_product_does_not_touch_deleted_products(connection):
+    insert_product(connection, Product("Mouse", 150, 5, "Gamer"))
+    delete_product(connection, "Mouse")
+    insert_product(connection, Product("Mouse", 180, 1, "Gamer"))
+
+    update_product(connection, "Mouse", "New Mouse", 200, "Gamer")
+
+    deleted = get_deleted_products(connection)
+    assert len(deleted) == 1
+    assert restore_product(connection, "Mouse").price == 150

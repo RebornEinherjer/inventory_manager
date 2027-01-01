@@ -8,6 +8,7 @@ from database import (
     insert_product,
     open_database,
     restore_product,
+    update_product,
 )
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -25,6 +26,12 @@ class ProductInput(BaseModel):
 
 class QuantityInput(BaseModel):
     quantity: int
+
+
+class ProductChanges(BaseModel):
+    name: str
+    price: float
+    category: str
 
 
 DATABASE = "inventory.db"
@@ -88,6 +95,18 @@ def update_stock(name, value: QuantityInput):
         connection.close()
 
 
+# Keep this route after "/stock": {name:path} would also match that address
+@app.patch("/products/{name:path}")
+def edit_product(name, changes: ProductChanges):
+    connection = open_database(DATABASE)
+    try:
+        return update_product(
+            connection, name, changes.name, changes.price, changes.category
+        )
+    finally:
+        connection.close()
+
+
 @app.delete("/products/{name:path}")
 def delete_item(name):
     connection = open_database(DATABASE)
@@ -107,5 +126,3 @@ def restore_item(name):
         connection.close()
         
 app.mount("/", StaticFiles(directory="web", html=True), name="web")
-
-
