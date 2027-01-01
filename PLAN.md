@@ -113,6 +113,8 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 31 | A product is restored with `POST /products/{name}/restore` | Same style as `/stock`; it reuses `restore_product` and recovers the last one deleted with that name |
 | Dec 31 | Editing a product (name, price and category) is added to v0.4 | Changing a price is essential in an inventory; before, the product had to be deleted and added again |
 | Dec 31 | `PATCH /products/{name}` edits a product but not its stock | The stock already has its own endpoint, so editing a price cannot overwrite a stock change |
+| Dec 31 | The "Undo" notice has no time limit: it stays until it is used, closed or replaced by another deletion | Once it is gone, the page has no other way to recover a product |
+| Dec 31 | A recycle bin in the page is the first improvement after v0.4 | It is the complete solution: any deleted product can be recovered, not only the last one |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -144,16 +146,19 @@ Small, polished web page that uses the API.
 - [x] Search by name or category, with a message when nothing matches, filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
 - [x] Add a product, showing the API errors (both 422 formats)
 - [x] Change the stock
-- [ ] Delete with confirmation and "Undo"
+- [x] Delete with confirmation and "Undo"
   - [x] Endpoint to restore a product
   - [x] Delete button in each row
-  - [ ] Confirmation dialog
-  - [ ] "Undo" notice
+  - [x] Confirmation dialog
+  - [x] "Undo" notice
 - [ ] Edit a product
   - [x] Function and endpoint
   - [ ] Dialog in the page
 - [ ] Mobile layout and final details
 - [ ] README and v0.4.0 release
+
+### v0.4.1 — Recycle bin in the page
+- Endpoint to list the deleted products, and a dialog to see them and restore any of them
 
 ### v0.5 — Deployment on a local Linux machine (January)
 Run the app as a real service inside a virtual machine, without access from the internet.
@@ -178,7 +183,7 @@ Needed by the sales analysis: today only the current stock is saved, not how it 
 - Endpoint to read the movements
 
 ### Later
-- API endpoints for the category filter, low stock, total value and listing the recycle bin
+- API endpoints for the category filter, low stock and total value
 - Category drop-down filter in the web page
 - Properties with setters or dataclasses
 - Avoid double validation in `from_dict`
