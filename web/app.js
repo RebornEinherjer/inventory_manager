@@ -44,11 +44,10 @@ function createStockButton(text, name, quantity) {
 }
 
 function createDeleteButton(name){
-    productToDelete = name
     const button = document.createElement("button");
     button.textContent = "Delete";
     button.classList.add("delete-button");
-    button.addEventListener("click", () => openDeleteDialog(productToDelete));
+    button.addEventListener("click", () => openDeleteDialog(name));
     return button;
 }
 
@@ -97,6 +96,7 @@ async function deleteProduct(name) {
 }
 
 function openDeleteDialog(name){
+    productToDelete = name;
     deleteTitle.textContent = `Delete "${name}"?`; 
     deleteDialog.showModal();
 }
