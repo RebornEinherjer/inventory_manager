@@ -1,11 +1,14 @@
 // ----- 1. Shared data and page elements -----
 
 let allProducts = [];
+let productToDelete = "";
 
 const searchInput = document.querySelector(".product-search");
 const addDialog = document.querySelector(".add-dialog");
 const addProductForm = document.querySelector(".add-product-form");
 const formError = document.querySelector(".form-error");
+const deleteDialog = document.querySelector(".delete-dialog");
+const deleteTitle = document.querySelector(".delete-title");
 
 // ----- 2. Small helpers -----
 
@@ -41,11 +44,12 @@ function createStockButton(text, name, quantity) {
 }
 
 function createDeleteButton(name){
+    productToDelete = name
     const button = document.createElement("button");
     button.textContent = "Delete";
     button.classList.add("delete-button");
-    button.addEventListener("click", () => deleteProduct(name));
-    return button    
+    button.addEventListener("click", () => openDeleteDialog(productToDelete));
+    return button;
 }
 
 function createStockInput(name, stock) {
@@ -58,10 +62,10 @@ function createStockInput(name, stock) {
     input.classList.add("stock-input");
     input.addEventListener("change", () => {
         if (input.checkValidity()) {
-            changeStock(name, Number(input.value) - stock)
+            changeStock(name, Number(input.value) - stock);
         } else {
             input.value = stock;
-        };
+        }
     });
     return input;
 }
@@ -90,6 +94,21 @@ async function deleteProduct(name) {
     if (response.status === 200){
         loadProducts(); 
     }
+}
+
+function openDeleteDialog(name){
+    deleteTitle.textContent = `Delete "${name}"?`; 
+    deleteDialog.showModal();
+}
+
+
+function closeDeleteDialog(){
+    deleteDialog.close();
+}
+
+async function confirmDelete(){
+    deleteProduct(productToDelete);
+    closeDeleteDialog();
 }
 
 // ----- 3. Load and show the products -----
@@ -137,8 +156,8 @@ function showProducts(productList) {
         row.append(stockCell);
         row.append(createNumberCell(formatPrice(item.price)));
         const deleteCell = createCell("");
-        deleteCell.append(createDeleteButton(item.name))
-        row.append(deleteCell)
+        deleteCell.append(createDeleteButton(item.name));
+        row.append(deleteCell);
     }
 }
 
@@ -171,7 +190,7 @@ function closeAddProduct() {
 
 async function addProduct(event) {
     event.preventDefault();
-    formError.hidden = true
+    formError.hidden = true;
     const data = new FormData(addProductForm);
     const toAdd = {
         name: data.get("name"),
@@ -209,5 +228,6 @@ searchInput.addEventListener("input", searchProducts);
 document.querySelector(".product-add").addEventListener("click", openAddProduct);
 document.querySelector(".cancel-button").addEventListener("click", closeAddProduct);
 addProductForm.addEventListener("submit", addProduct);
-
+document.querySelector(".cancel-delete").addEventListener("click", closeDeleteDialog);
+document.querySelector(".confirm-delete").addEventListener("click", confirmDelete);
 loadProducts();
