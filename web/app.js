@@ -17,7 +17,6 @@ const notice = document.querySelector(".notice");
 const noticeText = document.querySelector(".notice-text");
 
 
-
 // ----- 2. Small helpers -----
 
 function createCell(text) {
@@ -226,7 +225,6 @@ function confirmDelete() {
 }
 
 async function deleteProduct(name) {
-    deletedProduct = name;
     const url = `/products/${encodeURIComponent(name)}`;
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 200) {
@@ -236,8 +234,13 @@ async function deleteProduct(name) {
 }
 
 function showNotice(name) {
+    deletedProduct = name;
     noticeText.textContent = `"${name}" deleted`;
     notice.hidden = false;
+}
+
+function hideNotice() {
+    notice.hidden = true;
 }
 
 async function restoreProduct(name) {
@@ -245,7 +248,7 @@ async function restoreProduct(name) {
     const response = await fetch(url, { method: "POST" });
     if (response.status === 200) {
         loadProducts();
-        notice.hidden = true;
+        hideNotice();
     }
 }
 
@@ -262,4 +265,6 @@ document.querySelector(".cancel-delete").addEventListener("click", closeDeleteDi
 document.querySelector(".confirm-delete").addEventListener("click", confirmDelete);
 
 document.querySelector(".undo-button").addEventListener("click", () => restoreProduct(deletedProduct));
+document.querySelector(".close-notice").addEventListener("click", hideNotice);
+
 loadProducts();

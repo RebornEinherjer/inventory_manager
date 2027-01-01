@@ -243,6 +243,7 @@ label {
     gap: var(--space-small);
 }
 
+
 /* ----- 7. Notice ----- */
 
 .notice {
@@ -252,11 +253,16 @@ label {
     background: var(--main-text-color);
     color: var(--background-color);
 }
-.undo-button {
-    margin-left: var(--space-medium);
+
+.undo-button,
+.close-notice {
+    margin-left: var(--space-small);
     font: inherit;
     color: inherit;
     background: transparent;
     border: none;
+}
+
+.undo-button {
     text-decoration: underline;
 }
