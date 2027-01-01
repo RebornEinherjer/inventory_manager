@@ -5,6 +5,7 @@ let productToDelete = "";
 let deletedProduct = "";
 
 const searchInput = document.querySelector(".product-search");
+const pageError = document.querySelector(".page-error");
 
 const addDialog = document.querySelector(".add-dialog");
 const addProductForm = document.querySelector(".add-product-form");
@@ -42,13 +43,40 @@ function isLowStock(stock) {
     return stock <= 3;
 }
 
+function showPageError(message) {
+    pageError.textContent = message;
+    pageError.hidden = false;
+}
+
+// Sends a change to the API. Returns the error message, or "" if it went well
+async function sendRequest(url, options) {
+    try {
+        const response = await fetch(url, options);
+        if (response.ok) {
+            return "";
+        }
+        const error = await response.json();
+        if (Array.isArray(error.detail)) {
+            return "Please check the fields";
+        }
+        return error.detail;
+    } catch {
+        return "Could not connect to the server";
+    }
+}
+
 
 // ----- 3. Load and show the products -----
 
 async function loadProducts() {
-    const response = await fetch("/products");
-    allProducts = await response.json();
-    searchProducts();
+    try {
+        const response = await fetch("/products");
+        allProducts = await response.json();
+        pageError.hidden = true;
+        searchProducts();
+    } catch {
+        showPageError("Could not load the products");
+    }
 }
 
 function showProducts(productList) {
@@ -139,13 +167,16 @@ function createStockInput(name, stock) {
 
 async function changeStock(name, quantity) {
     const url = `/products/${encodeURIComponent(name)}/stock`;
-    const response = await fetch(url, {
+    const error = await sendRequest(url, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ quantity: quantity }),
     });
-    if (response.status === 200) {
+    if (error === "") {
         loadProducts();
+    } else {
+        searchProducts();    // draws the saved stock again
+        showPageError(error);
     }
 }
 
@@ -174,26 +205,16 @@ async function addProduct(event) {
         price: Number(data.get("price")),
     };
 
-    try {
-        const response = await fetch("/products", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(toAdd),
-        });
-        if (response.status === 201) {
-            loadProducts();
-            closeAddProduct();
-        } else {
-            const error = await response.json();
-            if (Array.isArray(error.detail)) {
-                formError.textContent = "Please check the fields";
-            } else {
-                formError.textContent = error.detail;
-            }
-            formError.hidden = false;
-        }
-    } catch {
-        formError.textContent = "Could not connect to the server";
+    const error = await sendRequest("/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(toAdd),
+    });
+    if (error === "") {
+        loadProducts();
+        closeAddProduct();
+    } else {
+        formError.textContent = error;
         formError.hidden = false;
     }
 }
@@ -226,10 +247,12 @@ function confirmDelete() {
 
 async function deleteProduct(name) {
     const url = `/products/${encodeURIComponent(name)}`;
-    const response = await fetch(url, { method: "DELETE" });
-    if (response.status === 200) {
+    const error = await sendRequest(url, { method: "DELETE" });
+    if (error === "") {
         loadProducts();
         showNotice(name);
+    } else {
+        showPageError(error);
     }
 }
 
@@ -245,10 +268,12 @@ function hideNotice() {
 
 async function restoreProduct(name) {
     const url = `/products/${encodeURIComponent(name)}/restore`;
-    const response = await fetch(url, { method: "POST" });
-    if (response.status === 200) {
+    const error = await sendRequest(url, { method: "POST" });
+    if (error === "") {
         loadProducts();
         hideNotice();
+    } else {
+        noticeText.textContent = error;    // the Undo button stays, to try again
     }
 }
 

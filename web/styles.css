@@ -233,7 +233,8 @@ label {
     color: var(--secondary-text-color);
 }
 
-.form-error {
+.form-error,
+.page-error {
     color: var(--danger-color);
 }
 
