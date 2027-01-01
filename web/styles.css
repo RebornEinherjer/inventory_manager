@@ -194,7 +194,7 @@ th {
 }
 
 /* Delete button of each row */
-.delete-button {
+.delete-button, .edit-button {
     font: inherit;
     color: var(--secondary-text-color);
     background: transparent;
@@ -205,6 +205,9 @@ th {
     color: var(--danger-color);
 }
 
+.edit-button:hover{
+    color: var(--main-text-color);
+}
 
 /* ----- 6. Dialogs ----- */
 

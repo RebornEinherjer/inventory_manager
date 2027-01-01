@@ -3,6 +3,7 @@
 let allProducts = [];
 let productToDelete = "";
 let deletedProduct = "";
+let productToEdit = "";
 
 const searchInput = document.querySelector(".product-search");
 const pageError = document.querySelector(".page-error");
@@ -17,6 +18,10 @@ const deleteTitle = document.querySelector(".delete-title");
 const notice = document.querySelector(".notice");
 const noticeText = document.querySelector(".notice-text");
 
+const editDialog = document.querySelector(".edit-dialog");
+const editProductForm = document.querySelector(".edit-product-form");
+
+const editError = document.querySelector(".edit-error");
 
 // ----- 2. Small helpers -----
 
@@ -109,15 +114,15 @@ function showProducts(productList) {
             stockCell.classList.add("low-stock");
         }
 
-        const deleteCell = createCell("");
-        deleteCell.append(createDeleteButton(item.name));
+        const actionsCell = createCell("");
+        actionsCell.append(createEditButton(item), createDeleteButton(item.name));
 
         const row = document.createElement("tr");
         row.append(createCell(item.name));
         row.append(createCell(item.category));
         row.append(stockCell);
         row.append(createNumberCell(formatPrice(item.price)));
-        row.append(deleteCell);
+        row.append(actionsCell);
         tableBody.append(row);
     }
 }
@@ -277,8 +282,54 @@ async function restoreProduct(name) {
     }
 }
 
+// ----- 8. Edit product values -----
 
-// ----- 8. Start: what runs when the page opens -----
+function createEditButton(product) {
+    const button = document.createElement("button");
+    button.textContent = "Edit";
+    button.classList.add("edit-button");
+    button.addEventListener("click", () => openEditDialog(product));
+    return button;
+}
+
+function openEditDialog(product) {
+    productToEdit = product.name;
+    editError.hidden = true; 
+    editProductForm.elements["name"].value = product.name;
+    editProductForm.elements["category"].value = product.category;
+    editProductForm.elements["price"].value = Number(product.price);
+    editDialog.showModal();
+}
+
+
+function closeEditDialog() {
+    editDialog.close();
+}
+
+async function editProduct(event) {
+    event.preventDefault();
+    const data = new FormData(editProductForm);
+    const changes = {
+        name: data.get("name"),
+        category: data.get("category"),
+        price: Number(data.get("price"))
+    };
+    const url = `/products/${encodeURIComponent(productToEdit)}`;
+    const error = await sendRequest(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+    });
+    if (error === "") {
+        loadProducts();
+        closeEditDialog();
+    } else {
+        editError.textContent = error;
+        editError.hidden = false;
+    }
+}
+
+// ----- 9. Start: what runs when the page opens -----
 
 searchInput.addEventListener("input", searchProducts);
 
@@ -291,5 +342,8 @@ document.querySelector(".confirm-delete").addEventListener("click", confirmDelet
 
 document.querySelector(".undo-button").addEventListener("click", () => restoreProduct(deletedProduct));
 document.querySelector(".close-notice").addEventListener("click", hideNotice);
+
+document.querySelector(".cancel-edit").addEventListener("click", closeEditDialog);
+editProductForm.addEventListener("submit", editProduct);
 
 loadProducts();
