@@ -243,3 +243,51 @@ def test_restore_and_add_deleted_product_fails(database_path):
     stored = client.get("/products/Logitech Mouse")
     assert stored.json() == {"name": "Logitech Mouse", "price": 150, "stock": 10, "category": "Gaming"}
 
+
+def add_mouse(name="Logitech Mouse"):
+    product = {"name": name, "price": 150, "stock": 5, "category": "Gaming"}
+    response = client.post("/products", json=product)
+    assert response.status_code == 201
+
+
+def test_edit_product_returns_the_updated_product(database_path):
+    add_mouse()
+    response = client.patch(
+        "/products/Logitech Mouse",
+        json={"name": "G Pro Mouse", "price": 99.5, "category": "Office"},
+    )
+    assert response.status_code == 200
+    expected = {"name": "G Pro Mouse", "price": 99.5, "stock": 5, "category": "Office"}
+    assert response.json() == expected
+    assert client.get("/products").json() == [expected]
+
+
+@pytest.mark.parametrize(
+    "address, new_name, price, status",
+    [
+        ("/products/Monitor", "Screen", 10, 404),
+        ("/products/Logitech Mouse", "razer keyboard", 10, 409),
+        ("/products/Logitech Mouse", " ", 10, 422),
+        ("/products/Logitech Mouse", "Logitech Mouse", -1, 422),
+    ],
+)
+def test_edit_product_rejects_invalid_requests(
+    database_path, address, new_name, price, status
+):
+    add_mouse()
+    add_mouse("Razer Keyboard")
+    response = client.patch(
+        address, json={"name": new_name, "price": price, "category": "Gaming"}
+    )
+    assert response.status_code == status
+    assert client.get("/products/Logitech Mouse").json()["price"] == 150
+
+
+def test_edit_product_with_slash_in_name(database_path):
+    add_mouse("A/B cable")
+    response = client.patch(
+        "/products/A/B cable",
+        json={"name": "A/B cable", "price": 3, "category": "Audio"},
+    )
+    assert response.status_code == 200
+    assert response.json()["price"] == 3
