@@ -4,11 +4,17 @@ let allProducts = [];
 let productToDelete = "";
 
 const searchInput = document.querySelector(".product-search");
+
 const addDialog = document.querySelector(".add-dialog");
 const addProductForm = document.querySelector(".add-product-form");
 const formError = document.querySelector(".form-error");
+
 const deleteDialog = document.querySelector(".delete-dialog");
 const deleteTitle = document.querySelector(".delete-title");
+
+const notice = document.querySelector(".notice");
+const noticeText = document.querySelector(".notice-text");
+
 
 // ----- 2. Small helpers -----
 
@@ -35,81 +41,6 @@ function isLowStock(stock) {
     return stock <= 3;
 }
 
-function createStockButton(text, name, quantity) {
-    const button = document.createElement("button");
-    button.textContent = text;
-    button.classList.add("stock-button");
-    button.addEventListener("click", () => changeStock(name, quantity));
-    return button;
-}
-
-function createDeleteButton(name){
-    const button = document.createElement("button");
-    button.textContent = "Delete";
-    button.classList.add("delete-button");
-    button.addEventListener("click", () => openDeleteDialog(name));
-    return button;
-}
-
-function createStockInput(name, stock) {
-    const input = document.createElement("input");
-    input.required = true;
-    input.min = 0;
-    input.max = 1000000;
-    input.value = stock;
-    input.type = "number";
-    input.classList.add("stock-input");
-    input.addEventListener("change", () => {
-        if (input.checkValidity()) {
-            changeStock(name, Number(input.value) - stock);
-        } else {
-            input.value = stock;
-        }
-    });
-    return input;
-}
-
-async function changeStock(name, quantity) {
-    const url = `/products/${encodeURIComponent(name)}/stock`;
-    const response = await fetch(
-        url, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quantity: quantity })
-    }
-    );
-    if (response.status === 200) {
-        loadProducts();
-    }
-}
-
-async function deleteProduct(name) {
-    const url = `/products/${encodeURIComponent(name)}`;
-    const response = await fetch(
-        url, {
-        method: "DELETE"
-        }
-    );
-    if (response.status === 200){
-        loadProducts(); 
-    }
-}
-
-function openDeleteDialog(name){
-    productToDelete = name;
-    deleteTitle.textContent = `Delete "${name}"?`; 
-    deleteDialog.showModal();
-}
-
-
-function closeDeleteDialog(){
-    deleteDialog.close();
-}
-
-async function confirmDelete(){
-    deleteProduct(productToDelete);
-    closeDeleteDialog();
-}
 
 // ----- 3. Load and show the products -----
 
@@ -136,28 +67,29 @@ function showProducts(productList) {
     }
 
     for (const item of productList) {
-        const row = document.createElement("tr");
-        tableBody.append(row);
         const stockCell = createCell("");
-
+        stockCell.classList.add("stock-cell");
         stockCell.append(
             createStockButton("-", item.name, -1),
             createStockInput(item.name, item.stock),
-            createStockButton("+", item.name, +1));
-
-        row.append(createCell(item.name));
-        row.append(createCell(item.category));
+            createStockButton("+", item.name, 1),
+        );
         if (item.stock === 0) {
             stockCell.classList.add("out-of-stock");
         } else if (isLowStock(item.stock)) {
             stockCell.classList.add("low-stock");
         }
-        stockCell.classList.add("stock-cell");
-        row.append(stockCell);
-        row.append(createNumberCell(formatPrice(item.price)));
+
         const deleteCell = createCell("");
         deleteCell.append(createDeleteButton(item.name));
+
+        const row = document.createElement("tr");
+        row.append(createCell(item.name));
+        row.append(createCell(item.category));
+        row.append(stockCell);
+        row.append(createNumberCell(formatPrice(item.price)));
         row.append(deleteCell);
+        tableBody.append(row);
     }
 }
 
@@ -176,7 +108,48 @@ function searchProducts() {
 }
 
 
-// ----- 5. Add a product -----
+// ----- 5. Change the stock -----
+
+function createStockButton(text, name, quantity) {
+    const button = document.createElement("button");
+    button.textContent = text;
+    button.classList.add("stock-button");
+    button.addEventListener("click", () => changeStock(name, quantity));
+    return button;
+}
+
+function createStockInput(name, stock) {
+    const input = document.createElement("input");
+    input.required = true;
+    input.min = 0;
+    input.max = 1000000;
+    input.value = stock;
+    input.type = "number";
+    input.classList.add("stock-input");
+    input.addEventListener("change", () => {
+        if (input.checkValidity()) {
+            changeStock(name, Number(input.value) - stock);
+        } else {
+            input.value = stock;
+        }
+    });
+    return input;
+}
+
+async function changeStock(name, quantity) {
+    const url = `/products/${encodeURIComponent(name)}/stock`;
+    const response = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity: quantity }),
+    });
+    if (response.status === 200) {
+        loadProducts();
+    }
+}
+
+
+// ----- 6. Add a product -----
 
 function openAddProduct() {
     addProductForm.reset();
@@ -191,6 +164,7 @@ function closeAddProduct() {
 async function addProduct(event) {
     event.preventDefault();
     formError.hidden = true;
+
     const data = new FormData(addProductForm);
     const toAdd = {
         name: data.get("name"),
@@ -198,11 +172,12 @@ async function addProduct(event) {
         stock: Number(data.get("stock")),
         price: Number(data.get("price")),
     };
+
     try {
         const response = await fetch("/products", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(toAdd)
+            body: JSON.stringify(toAdd),
         });
         if (response.status === 201) {
             loadProducts();
@@ -222,12 +197,65 @@ async function addProduct(event) {
     }
 }
 
-// ----- 6. Start: what runs when the page opens -----
+
+// ----- 7. Delete a product and undo it -----
+
+function createDeleteButton(name) {
+    const button = document.createElement("button");
+    button.textContent = "Delete";
+    button.classList.add("delete-button");
+    button.addEventListener("click", () => openDeleteDialog(name));
+    return button;
+}
+
+function openDeleteDialog(name) {
+    productToDelete = name;
+    deleteTitle.textContent = `Delete "${name}"?`;
+    deleteDialog.showModal();
+}
+
+function closeDeleteDialog() {
+    deleteDialog.close();
+}
+
+function confirmDelete() {
+    deleteProduct(productToDelete);
+    closeDeleteDialog();
+}
+
+async function deleteProduct(name) {
+    const url = `/products/${encodeURIComponent(name)}`;
+    const response = await fetch(url, { method: "DELETE" });
+    if (response.status === 200) {
+        loadProducts();
+        showNotice(name);
+    }
+}
+
+function showNotice(name) {
+    noticeText.textContent = `"${name}" deleted`;
+    notice.hidden = false;
+}
+
+async function restoreProduct(name) {
+    const url = `/products/${encodeURIComponent(name)}/restore`;
+    const response = await fetch(url, { method: "POST" });
+    if (response.status === 200) {
+        loadProducts();
+        notice.hidden = true;
+    }
+}
+
+
+// ----- 8. Start: what runs when the page opens -----
 
 searchInput.addEventListener("input", searchProducts);
+
 document.querySelector(".product-add").addEventListener("click", openAddProduct);
 document.querySelector(".cancel-button").addEventListener("click", closeAddProduct);
 addProductForm.addEventListener("submit", addProduct);
+
 document.querySelector(".cancel-delete").addEventListener("click", closeDeleteDialog);
 document.querySelector(".confirm-delete").addEventListener("click", confirmDelete);
+
 loadProducts();
