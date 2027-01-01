@@ -23,11 +23,9 @@
     --space-extra-small: 8px;
     --space-small: 12px;
     --space-medium: 24px;
-    --space-large: 64px;
+    --space-large: 32px;
 
     --border-radius: 6px;
-
-
 }
 
 
@@ -55,9 +53,57 @@ p {
 }
 
 
-/* ----- 3. Top of the page: title, button and search ----- */
+/* ----- 3. Buttons and text boxes ----- */
+
+/* Shared by the top of the page and the dialogs */
+.product-add,
+.product-search,
+dialog input,
+dialog button {
+    font-family: inherit;
+    font-size: var(--font-size-small);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: var(--space-extra-small) var(--space-small);
+}
+
+/* Main action: white */
+.product-add,
+.add-button {
+    background: var(--main-text-color);
+    color: var(--background-color);
+}
+
+/* Secondary action and text boxes: dark */
+.cancel-button,
+dialog input {
+    background: var(--background-color);
+    color: var(--main-text-color);
+}
+
+.cancel-button:hover {
+    border-color: var(--secondary-text-color);
+}
+
+/* Dangerous action: red, filled when the mouse is over it */
+.confirm-delete {
+    background: var(--background-color);
+    color: var(--danger-color);
+}
+
+.confirm-delete:hover {
+    background: var(--danger-color);
+    color: var(--background-color);
+}
+
+.product-search:focus-visible,
+.stock-input:focus-visible,
+dialog input:focus-visible {
+    outline: 1px solid var(--secondary-text-color);
+}
 
 
+/* ----- 4. Top of the page ----- */
 
 .title-row,
 .product-header {
@@ -71,31 +117,6 @@ p {
     margin-bottom: var(--space-small);
 }
 
-/* Shared by buttons and text boxes */
-.product-add,
-.product-search,
-.add-dialog input,
-.add-dialog button {
-    font-family: inherit;
-    font-size: var(--font-size-small);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    padding: var(--space-extra-small) var(--space-small);
-}
-
-
-.add-dialog input,
-.cancel-button {
-    color: var(--main-text-color);
-    background: var(--background-color);
-}
-
-.product-add,
-.add-button {
-    background: var(--main-text-color);
-    color: var(--background-color);
-}
-
 .product-search {
     width: 240px;
     padding-left: 36px;
@@ -103,57 +124,8 @@ p {
     background: var(--background-color) url("icons/search.svg") no-repeat 12px center;
 }
 
-.product-search:focus-visible, .stock-input:focus-visible, .add-dialog input:focus-visible {
-    outline: 1px solid var(--secondary-text-color);
-}
 
-.stock-button {
-    width: 28px;
-    height: 28px;
-    padding: 0px;
-    font: inherit;
-    color: var(--secondary-text-color);
-    background: var(--background-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-}
-
-.stock-input {
-    width: 80px;
-    text-align: center;
-    color: inherit;
-    font: inherit;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--border-radius);
-    padding: 4px 0;
-    appearance: textfield;
-}
-
-.stock-input:hover {
-    border-color: var(--border-color);
-}
-
-.stock-cell{
-    text-align: center;
-}
-
-.stock-input::-webkit-inner-spin-button {
-    appearance: none;
-}
-
-.delete-button{
-    font: inherit;
-    color: var(--secondary-text-color);
-    background: transparent;
-    border: none;
-}
-
-.delete-button:hover{
-    color: var(--danger-color);
-}
-
-/* ----- 4. Table ----- */
+/* ----- 5. Table ----- */
 
 table {
     width: 100%;
@@ -176,6 +148,11 @@ th {
     text-align: right;
 }
 
+/* Stock column */
+.stock-cell {
+    text-align: center;
+}
+
 .low-stock {
     color: var(--warning-color);
 }
@@ -184,10 +161,53 @@ th {
     color: var(--danger-color);
 }
 
+.stock-button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font: inherit;
+    color: var(--secondary-text-color);
+    background: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+}
 
-/* ----- 5. Dialog to add a product ----- */
+.stock-input {
+    width: 80px;
+    padding: 4px 0;
+    text-align: center;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--border-radius);
+    appearance: textfield;
+}
 
-.add-dialog {
+.stock-input::-webkit-inner-spin-button {
+    appearance: none;
+}
+
+.stock-input:hover {
+    border-color: var(--border-color);
+}
+
+/* Delete button of each row */
+.delete-button {
+    font: inherit;
+    color: var(--secondary-text-color);
+    background: transparent;
+    border: none;
+}
+
+.delete-button:hover {
+    color: var(--danger-color);
+}
+
+
+/* ----- 6. Dialogs ----- */
+
+dialog {
     width: 360px;
     padding: var(--space-medium);
     background: var(--background-color);
@@ -214,4 +234,10 @@ label {
 
 .form-error {
     color: var(--danger-color);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-small);
 }
