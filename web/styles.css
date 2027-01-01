@@ -58,6 +58,7 @@ p {
 /* Shared by the top of the page and the dialogs */
 .product-add,
 .product-search,
+.notice,
 dialog input,
 dialog button {
     font-family: inherit;
@@ -240,4 +241,22 @@ label {
     display: flex;
     justify-content: flex-end;
     gap: var(--space-small);
+}
+
+/* ----- 7. Notice ----- */
+
+.notice {
+    position: fixed;
+    right: var(--space-medium);
+    bottom: var(--space-medium);
+    background: var(--main-text-color);
+    color: var(--background-color);
+}
+.undo-button {
+    margin-left: var(--space-medium);
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    text-decoration: underline;
 }

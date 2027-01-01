@@ -2,6 +2,7 @@
 
 let allProducts = [];
 let productToDelete = "";
+let deletedProduct = "";
 
 const searchInput = document.querySelector(".product-search");
 
@@ -14,6 +15,7 @@ const deleteTitle = document.querySelector(".delete-title");
 
 const notice = document.querySelector(".notice");
 const noticeText = document.querySelector(".notice-text");
+
 
 
 // ----- 2. Small helpers -----
@@ -224,6 +226,7 @@ function confirmDelete() {
 }
 
 async function deleteProduct(name) {
+    deletedProduct = name;
     const url = `/products/${encodeURIComponent(name)}`;
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 200) {
@@ -258,4 +261,5 @@ addProductForm.addEventListener("submit", addProduct);
 document.querySelector(".cancel-delete").addEventListener("click", closeDeleteDialog);
 document.querySelector(".confirm-delete").addEventListener("click", confirmDelete);
 
+document.querySelector(".undo-button").addEventListener("click", () => restoreProduct(deletedProduct));
 loadProducts();
