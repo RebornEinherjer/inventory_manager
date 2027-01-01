@@ -111,6 +111,8 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 31 | An empty or invalid stock is not saved and the previous number comes back | An empty box counts as 0 and would erase the stock without warning |
 | Dec 31 | Deleting asks for confirmation and also offers "Undo" (replaces the Dec 28 decision of no confirmation) | New users know what will happen before it does, and a mistake can still be undone |
 | Dec 31 | A product is restored with `POST /products/{name}/restore` | Same style as `/stock`; it reuses `restore_product` and recovers the last one deleted with that name |
+| Dec 31 | Editing a product (name, price and category) is added to v0.4 | Changing a price is essential in an inventory; before, the product had to be deleted and added again |
+| Dec 31 | `PATCH /products/{name}` edits a product but not its stock | The stock already has its own endpoint, so editing a price cannot overwrite a stock change |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -147,6 +149,9 @@ Small, polished web page that uses the API.
   - [x] Delete button in each row
   - [ ] Confirmation dialog
   - [ ] "Undo" notice
+- [ ] Edit a product
+  - [x] Function and endpoint
+  - [ ] Dialog in the page
 - [ ] Mobile layout and final details
 - [ ] README and v0.4.0 release
 
