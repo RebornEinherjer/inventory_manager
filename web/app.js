@@ -151,6 +151,11 @@ function searchProducts() {
 function createStockButton(text, name, quantity) {
     const button = document.createElement("button");
     button.textContent = text;
+    if (quantity > 0) {
+        button.ariaLabel = `Add one ${name}`;
+    } else {
+        button.ariaLabel = `Remove one ${name}`;
+    }
     button.classList.add("stock-button");
     button.addEventListener("click", () => changeStock(name, quantity));
     return button;
@@ -163,6 +168,7 @@ function createStockInput(name, stock) {
     input.max = 1000000;
     input.value = stock;
     input.type = "number";
+    input.ariaLabel = `Stock of ${name}`;
     input.classList.add("stock-input");
     input.addEventListener("change", () => {
         if (input.checkValidity()) {
@@ -234,6 +240,7 @@ async function addProduct(event) {
 function createDeleteButton(name) {
     const button = document.createElement("button");
     button.textContent = "Delete";
+    button.ariaLabel = `Delete ${name}`;
     button.classList.add("delete-button");
     button.addEventListener("click", () => openDeleteDialog(name));
     return button;
@@ -291,6 +298,7 @@ async function restoreProduct(name) {
 function createEditButton(product) {
     const button = document.createElement("button");
     button.textContent = "Edit";
+    button.ariaLabel = `Edit ${product.name}`;
     button.classList.add("edit-button");
     button.addEventListener("click", () => openEditDialog(product));
     return button;
