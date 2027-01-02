@@ -152,6 +152,7 @@ th {
 /* Stock column */
 .stock-cell {
     text-align: center;
+    white-space: nowrap;
 }
 
 .low-stock {
@@ -192,6 +193,11 @@ th {
 .stock-input:hover {
     border-color: var(--border-color);
 }
+
+.actions-cell {
+    white-space: nowrap;
+}
+
 
 /* Delete button of each row */
 .delete-button, .edit-button {
@@ -269,4 +275,36 @@ label {
 
 .undo-button {
     text-decoration: underline;
+}
+
+
+/* ----- 8. Small screens ----- */
+
+
+@media (max-width: 600px) {       
+    .product-header {                      
+        flex-direction: column;  
+        align-items: flex-start;
+    }
+    tr{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        margin-top: var(--space-small);
+        align-items: center;
+    }
+    thead{
+        display: none;
+    }
+    td{
+        border-bottom: none;
+    }
+    .actions-cell{
+        grid-column: span 2;
+        text-align: center;
+    }
+    .category-cell{
+        text-align: right;
+    }
 }

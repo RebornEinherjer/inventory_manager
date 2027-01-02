@@ -115,11 +115,15 @@ function showProducts(productList) {
         }
 
         const actionsCell = createCell("");
+        actionsCell.classList.add("actions-cell");
         actionsCell.append(createEditButton(item), createDeleteButton(item.name));
 
         const row = document.createElement("tr");
+
+        const categoryCell = createCell(item.category);
+        categoryCell.classList.add("category-cell");
         row.append(createCell(item.name));
-        row.append(createCell(item.category));
+        row.append(categoryCell);
         row.append(stockCell);
         row.append(createNumberCell(formatPrice(item.price)));
         row.append(actionsCell);
