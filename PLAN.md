@@ -13,6 +13,10 @@ JSON import and export, recycle bin (delete, trash, restore) and all code in Eng
 REST API with FastAPI: list, get, add, change stock and delete products, with consistent errors
 (404, 409, 422), maximum price and stock, ProductNotFound and DuplicateProduct, and Python 3.11+.
 
+## v0.4.0 (released Jan 2, 2027)
+Web page in plain HTML, CSS and JavaScript that uses the API: search, add, edit, change stock,
+delete with confirmation and "Undo", and a card layout for small screens. New endpoints to edit and restore a product.
+
 ## Status
 - [x] Git, .gitignore, pytest.ini, GitHub repository
 - [x] Shared `normalizar_texto` (collapses whitespace), used for searching and filtering
@@ -107,6 +111,7 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 30 | Products with no stock are shown in red and low stock in amber | Out of stock is more urgent than running low |
 | Dec 30 | v0.5 is split: first the deployment on a local Linux virtual machine, then users and the public deployment in v0.6 (replaces the scope set on Dec 28) | The deployment can be practiced for free and without risk; the app is not published on the internet until it has sign in |
 | Dec 30 | The sales analysis will be a separate project that can read the data of this one | Each project can be understood and used on its own, and together they show two systems working with each other |
+| Dec 30 | The search filters the list already loaded in the page, without asking the API (exception to the Dec 24 decision on SQL filters) | The page already has every product, so the result is immediate while typing |
 | Dec 31 | Stock is changed with − and + in each row, or by typing the new number; the page sends the difference to the API | Buttons alone would need 1,230 clicks to go from 1,250 to 20 |
 | Dec 31 | An empty or invalid stock is not saved and the previous number comes back | An empty box counts as 0 and would erase the stock without warning |
 | Dec 31 | Deleting asks for confirmation and also offers "Undo" (replaces the Dec 28 decision of no confirmation) | New users know what will happen before it does, and a mistake can still be undone |
@@ -115,6 +120,8 @@ REST API with FastAPI: list, get, add, change stock and delete products, with co
 | Dec 31 | `PATCH /products/{name}` edits a product but not its stock | The stock already has its own endpoint, so editing a price cannot overwrite a stock change |
 | Dec 31 | The "Undo" notice has no time limit: it stays until it is used, closed or replaced by another deletion | Once it is gone, the page has no other way to recover a product |
 | Dec 31 | A recycle bin in the page is the first improvement after v0.4 | It is the complete solution: any deleted product can be recovered, not only the last one |
+| Jan 2 | On screens up to 600px wide, each product is shown as a card instead of a table row | Everything is visible without moving the table sideways, which would hide the price and the buttons |
+| Jan 2 | The row buttons and the stock box have an accessible name with the product | A screen reader would only say "Edit, Delete, Edit, Delete" |
 
 ## Roadmap
 ### v0.2 — SQLite and a more robust model (1.5–2 weeks)
@@ -143,7 +150,7 @@ Small, polished web page that uses the API.
 - [x] Price in the `POST /products` response matches the saved one
 - [x] Empty page served by FastAPI
 - [x] Product table with real data, and the base design (colors, font, sizes and spacing)
-- [x] Search by name or category, with a message when nothing matches, filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters; to be logged when built)
+- [x] Search by name or category, with a message when nothing matches, filtering the list already loaded in the page (exception to the Dec 24 decision on SQL filters)
 - [x] Add a product, showing the API errors (both 422 formats)
 - [x] Change the stock
 - [x] Delete with confirmation and "Undo"
@@ -151,11 +158,11 @@ Small, polished web page that uses the API.
   - [x] Delete button in each row
   - [x] Confirmation dialog
   - [x] "Undo" notice
-- [ ] Edit a product
+- [x] Edit a product
   - [x] Function and endpoint
-  - [ ] Dialog in the page
-- [ ] Mobile layout and final details
-- [ ] README and v0.4.0 release
+  - [x] Dialog in the page
+- [x] Mobile layout and final details
+- [x] README and v0.4.0 release
 
 ### v0.4.1 — Recycle bin in the page
 - Endpoint to list the deleted products, and a dialog to see them and restore any of them
